@@ -1,0 +1,19 @@
+{
+  "name": "SmileTracker v16.0 Still Orbit · 情绪追踪 · 静轨",
+  "short_name": "SmileTracker v16",
+  "description": "打工人桌面实时表情追踪 · OLED 友好 · Still Orbit v16.0 · 情境感知 2.0 · Liquid Glass 15 · 真机预览 · 空间深度",
+  "start_url": "./index.html",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#000000",
+  "theme_color": "#000000",
+  "categories": ["lifestyle", "health", "productivity"],
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

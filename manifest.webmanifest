@@ -1,7 +1,7 @@
 {
-  "name": "活 · Clock",
+  "name": "活 · Clock v19 Fluid Vision 流曜",
   "short_name": "活·Clock",
-  "description": "活 — 与光同频的 Pixel 3a 横屏时钟天气消息资讯摆件 · Aura Glass · Bio-Rhythmic · Weather Mood · 浮游小水母 · OLED-Perfect",
+  "description": "活 v19.0 Fluid Vision 流曜 · Pixel 3a 桌面摆件时钟 · Liquid Glass 15.0 · 天气视差 · 环境光反射 · OLED Care 6.0",
   "start_url": "./index.html",
   "display": "fullscreen",
   "orientation": "any",

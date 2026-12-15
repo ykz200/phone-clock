@@ -1,5 +1,5 @@
-/* 活 · Clock — Service Worker v9.2 */
-const CACHE_NAME = 'clock-v9-2';
+/* 活 · Clock — Service Worker v19.0 Fluid Vision 流曜 */
+const CACHE_NAME = 'clock-v19-fluid-vision';
 const ASSETS = ['./', './index.html', './icon.svg', './manifest.webmanifest'];
 
 self.addEventListener('install', e => {
@@ -37,17 +37,17 @@ self.addEventListener('fetch', e => {
     return;
   }
 
+  /* v19.1: 同源资源改为网络优先 + no-cache 校验，刷新即拿最新版；断网自动回退缓存 */
   e.respondWith(
-    caches.match(e.request).then(cached => {
-      const fetched = fetch(e.request).then(res => {
-        if (res && res.status === 200) {
-          const clone = res.clone();
-          caches.open(CACHE_NAME).then(cache => cache.put(e.request, clone)).catch(() => {});
-        }
-        return res;
-      }).catch(() => cached || new Response('Offline', { status: 503 }));
-      return cached || fetched;
-    })
+    fetch(e.request, { cache: 'no-cache' }).then(res => {
+      if (res && res.status === 200) {
+        const clone = res.clone();
+        caches.open(CACHE_NAME).then(cache => cache.put(e.request, clone)).catch(() => {});
+      }
+      return res;
+    }).catch(() =>
+      caches.match(e.request).then(cached => cached || new Response('Offline', { status: 503 }))
+    )
   );
 });
 

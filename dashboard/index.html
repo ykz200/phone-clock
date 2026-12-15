@@ -1,0 +1,2182 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="SmileTracker v16">
+<meta name="application-name" content="SmileTracker v16">
+<meta name="description" content="SmileTracker v16.0 Still Orbit 静轨 — 打工人情绪仪表盘 · 情境感知 · 空间深度 · Liquid Glass 15 · OLED 友好">
+<meta name="theme-color" content="#000000">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg">
+<title>SmileTracker v16.0 Still Orbit · 静轨</title>
+<style>
+/* ══════════════════════════════════════════════════════════════
+   SmileTracker v16.0 "Still Orbit · 静轨"
+   OLED 友好 · Liquid Glass 15 · 情境感知 2.0 · 空间深度
+   舒适优先：低噪点 · 高可读 · 克制动效 · 桌面预览如真机
+   ══════════════════════════════════════════════════════════════ */
+
+/* ── 设计令牌 ── */
+:root {
+  --accent-h: 230;
+  --accent-hsl: 208;
+  --accent: oklch(78% 0.085 var(--accent-h));
+  --accent-soft: oklch(78% 0.085 var(--accent-h) / 0.16);
+
+  /* 五层深空底色 */
+  --oled: #000000;
+  --surface-1: oklch(4.5% 0.006 var(--accent-h));
+  --surface-2: oklch(7% 0.009 var(--accent-h));
+  --surface-3: oklch(9.5% 0.011 var(--accent-h));
+
+  /* 文字层级（对比度整体上调一档） */
+  --text-1: oklch(97.5% 0.004 var(--accent-h));
+  --text-2: oklch(83% 0.008 var(--accent-h));
+  --text-3: oklch(69% 0.008 var(--accent-h));
+  --text-4: oklch(56% 0.006 var(--accent-h));
+
+  /* 情绪色板（低饱和 · 长看不刺眼） */
+  --c-yellow: oklch(88% 0.075 90);
+  --c-blue: oklch(82% 0.08 245);
+  --c-green: oklch(83% 0.09 155);
+  --c-cyan: oklch(82% 0.07 200);
+  --c-pink: oklch(84% 0.07 350);
+  --c-orange: oklch(85% 0.08 60);
+  --c-purple: oklch(80% 0.08 300);
+  --c-coral: oklch(82% 0.08 30);
+  --c-mint: oklch(84% 0.07 170);
+  --c-amber: oklch(86% 0.07 75);
+
+  /* 玻璃与空间深度 */
+  --glass-bg: linear-gradient(158deg, oklch(100% 0 0 / 0.055) 0%, oklch(100% 0 0 / 0.022) 42%, oklch(100% 0 0 / 0.012) 100%);
+  --glass-border: oklch(100% 0 0 / 0.075);
+  --glass-border-hi: oklch(100% 0 0 / 0.13);
+  --glass-inset: inset 0 1px 0 oklch(100% 0 0 / 0.07);
+  --shadow-1: 0 1px 2px oklch(0% 0 0 / 0.35), 0 6px 18px oklch(0% 0 0 / 0.22);
+  --shadow-2: 0 2px 6px oklch(0% 0 0 / 0.32), 0 14px 34px oklch(0% 0 0 / 0.30);
+  --shadow-3: 0 10px 30px oklch(0% 0 0 / 0.45), 0 30px 80px oklch(0% 0 0 / 0.50);
+  --shadow-accent: 0 0 24px oklch(78% 0.085 var(--accent-h) / 0.10);
+
+  /* 尺度 */
+  --radius-card: 24px;
+  --radius-inner: 16px;
+  --gap: 14px;
+  --pad-card: 20px;
+  --pad-h: 16px;
+
+  /* 缓动 */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-smooth: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-breath: cubic-bezier(0.37, 0, 0.63, 1);
+
+  --font: -apple-system, "SF Pro Text", "SF Pro Display", "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", system-ui, sans-serif;
+
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --wander-x: 0px;
+  --wander-y: 0px;
+  --bloom-opacity: 0.62;
+}
+
+/* ── 情境色相（由 body 的 dp-* class 驱动） ── */
+body.dp-morning   { --accent-h: 232; --accent-hsl: 208; --bloom-opacity: 0.60; }
+body.dp-noon      { --accent-h: 200; --accent-hsl: 194; --bloom-opacity: 0.58; }
+body.dp-afternoon { --accent-h: 70;  --accent-hsl: 36;  --bloom-opacity: 0.52; }
+body.dp-evening   { --accent-h: 35;  --accent-hsl: 22;  --bloom-opacity: 0.56; }
+body.dp-night     { --accent-h: 285; --accent-hsl: 250; --bloom-opacity: 0.46; }
+body.dp-lateNight { --accent-h: 270; --accent-hsl: 262; --bloom-opacity: 0.34; }
+
+/* 天气对背景氛围的微调 */
+body.wx-rain  { --bloom-opacity: 0.46; }
+body.wx-snow  { --bloom-opacity: 0.50; }
+body.wx-fog   { --bloom-opacity: 0.38; }
+body.wx-storm { --bloom-opacity: 0.44; }
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body { width: 100%; }
+body {
+  min-height: 100vh;
+  background: var(--oled);
+  color: var(--text-1);
+  font-family: var(--font);
+  font-size: 15px;
+  line-height: 1.5;
+  letter-spacing: -0.005em;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+  overflow-x: hidden;
+}
+
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+
+/* ═══════════════════════════════════════════════
+   背景层 — 极简：一层星云渐变 + 呼吸色晕 + 微尘
+   ═══════════════════════════════════════════════ */
+.bg-base {
+  position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background:
+    radial-gradient(ellipse 110% 70% at 50% -10%, oklch(8% 0.022 var(--accent-h)) 0%, oklch(3% 0.008 var(--accent-h)) 46%, var(--oled) 100%);
+  transition: background 2.4s var(--ease-smooth);
+}
+.bg-bloom {
+  position: fixed; inset: -10%; z-index: 0; pointer-events: none;
+  opacity: var(--bloom-opacity, 0.6);
+  background:
+    radial-gradient(ellipse 46% 38% at 22% 24%, oklch(62% 0.085 var(--accent-h) / 0.16) 0%, transparent 70%),
+    radial-gradient(ellipse 40% 34% at 82% 72%, oklch(60% 0.08 calc(var(--accent-h) + 70) / 0.11) 0%, transparent 68%);
+  animation: bloomDrift 56s ease-in-out infinite alternate;
+  will-change: transform;
+  transition: opacity 2s var(--ease-smooth);
+}
+@keyframes bloomDrift {
+  0%   { transform: translate3d(-2.5%, -1.5%, 0) scale(1); }
+  100% { transform: translate3d(2.5%, 2%, 0) scale(1.07); }
+}
+.bg-stars {
+  position: fixed; inset: 0; z-index: 1; pointer-events: none;
+  opacity: 0.7;
+}
+body.dp-lateNight .bg-stars { opacity: 0.35; }
+
+/* ═══════════════════════════════════════════════
+   主容器（移动端为普通长页，桌面端渲染为真机预览）
+   ═══════════════════════════════════════════════ */
+.app-container {
+  position: relative; z-index: 3;
+  display: flex; flex-direction: column; gap: var(--gap);
+  width: 100%; max-width: 460px; margin: 0 auto;
+  padding: calc(var(--safe-top) + 20px) var(--pad-h) calc(var(--safe-bottom) + 44px);
+  transform: translate(var(--wander-x), var(--wander-y));
+  transition: transform 60s linear;
+}
+
+/* 桌面预览专用外壳（移动端隐藏） */
+.device-shell { position: relative; }
+.device-notch { display: none; }
+.stage-caption, .stage-foot { display: none; }
+
+/* ═══════════════════════════════════════════════
+   Liquid Glass 15 卡片
+   ═══════════════════════════════════════════════ */
+.glass-card {
+  position: relative;
+  padding: var(--pad-card);
+  border-radius: var(--radius-card);
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--shadow-1), var(--glass-inset);
+  overflow: hidden;
+  backdrop-filter: blur(22px) saturate(1.12);
+  -webkit-backdrop-filter: blur(22px) saturate(1.12);
+  transition: transform 0.5s var(--ease-out), box-shadow 0.5s var(--ease-out), border-color 0.4s var(--ease-smooth);
+}
+/* 跟随指针的柔和顶光（悬停设备才启用） */
+.glass-card::before {
+  content: '';
+  position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 0;
+  background: radial-gradient(360px circle at var(--mx, 50%) var(--my, -20%), oklch(100% 0 0 / 0.075), transparent 48%);
+  opacity: 0;
+  transition: opacity 0.5s var(--ease-smooth);
+}
+.glass-card::after {
+  content: '';
+  position: absolute; left: 12%; right: 12%; bottom: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, oklch(100% 0 0 / 0.10), transparent);
+  pointer-events: none; z-index: 0;
+}
+.glass-card > * { position: relative; z-index: 1; }
+.app-container > * { flex-shrink: 0; }
+
+@media (hover: hover) and (pointer: fine) {
+  .glass-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-2), var(--glass-inset);
+    border-color: var(--glass-border-hi);
+  }
+  .glass-card:hover::before { opacity: 1; }
+}
+
+/* 卡片通用标题 */
+.card-eyebrow {
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+.card-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-1);
+  letter-spacing: -0.01em;
+}
+
+/* ═══════════════════════════════════════════════
+   A. 头部时钟
+   ═══════════════════════════════════════════════ */
+.hero { padding: 4px 2px 2px; }
+.hero-top {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 8px; margin-bottom: 14px;
+}
+.chip {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 12px; font-weight: 500;
+  color: var(--text-2);
+  background: oklch(100% 0 0 / 0.045);
+  border: 1px solid oklch(100% 0 0 / 0.07);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  max-width: 76%;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.chip-dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 8px var(--accent-soft);
+  flex-shrink: 0;
+}
+.online-badge {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 5px 10px; border-radius: 999px;
+  font-size: 11px; font-weight: 600; letter-spacing: 0.02em;
+  color: var(--c-green);
+  background: oklch(83% 0.09 155 / 0.10);
+  border: 1px solid oklch(83% 0.09 155 / 0.16);
+}
+.online-badge .dot {
+  width: 5px; height: 5px; border-radius: 50%;
+  background: var(--c-green);
+  animation: dotPulse 2.8s ease-in-out infinite;
+}
+.online-badge.offline { color: var(--text-3); background: oklch(100% 0 0 / 0.04); border-color: oklch(100% 0 0 / 0.06); }
+.online-badge.offline .dot { background: var(--text-3); animation: none; }
+@keyframes dotPulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.45; transform: scale(0.72); }
+}
+
+.clock-time {
+  font-size: clamp(56px, 15.5vw, 76px);
+  font-weight: 200;
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+  color: var(--text-1);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
+  text-shadow: 0 0 28px oklch(78% 0.06 var(--accent-h) / 0.22);
+}
+.clock-meta {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 6px;
+  margin-top: 8px;
+  font-size: 13px;
+  color: var(--text-2);
+  font-weight: 450;
+}
+.clock-meta .sep { color: var(--text-4); }
+.clock-greeting { color: var(--text-3); }
+.hero-rule {
+  height: 1px; margin-top: 18px;
+  background: linear-gradient(90deg, oklch(100% 0 0 / 0.10), oklch(100% 0 0 / 0.03) 60%, transparent);
+}
+
+/* ═══════════════════════════════════════════════
+   B. 今日洞察（情境感知引擎）
+   ═══════════════════════════════════════════════ */
+.insight-card {
+  background: linear-gradient(158deg, oklch(78% 0.085 var(--accent-h) / 0.10) 0%, oklch(100% 0 0 / 0.028) 46%, oklch(100% 0 0 / 0.014) 100%);
+  border-color: oklch(78% 0.085 var(--accent-h) / 0.16);
+  box-shadow: var(--shadow-1), var(--glass-inset), 0 0 40px oklch(78% 0.085 var(--accent-h) / 0.05);
+}
+.insight-head { display: flex; align-items: center; gap: 12px; }
+.insight-badge {
+  width: 42px; height: 42px; flex-shrink: 0;
+  display: grid; place-items: center;
+  font-size: 21px;
+  border-radius: 14px;
+  background: oklch(100% 0 0 / 0.055);
+  border: 1px solid oklch(100% 0 0 / 0.075);
+}
+.insight-titles { flex: 1; min-width: 0; }
+.insight-title { font-size: 16px; font-weight: 600; line-height: 1.35; margin-top: 1px; color: var(--text-1); }
+.icon-btn {
+  width: 40px; height: 40px; flex-shrink: 0;
+  display: grid; place-items: center;
+  border-radius: 50%;
+  color: var(--text-3);
+  background: oklch(100% 0 0 / 0.04);
+  border: 1px solid oklch(100% 0 0 / 0.06);
+  transition: transform 0.45s var(--ease-out), color 0.3s, background 0.3s;
+}
+.icon-btn svg { width: 17px; height: 17px; }
+.icon-btn:hover { color: var(--text-1); background: oklch(100% 0 0 / 0.08); }
+.icon-btn:active { transform: scale(0.92) rotate(-30deg); }
+.icon-btn.spin svg { animation: iconSpin 0.6s var(--ease-out); }
+@keyframes iconSpin { from { transform: rotate(0deg); } to { transform: rotate(180deg); } }
+
+.insight-text {
+  margin-top: 12px;
+  font-size: 14px;
+  line-height: 1.68;
+  color: var(--text-2);
+  transition: opacity 0.35s var(--ease-smooth);
+}
+.insight-text.swap { opacity: 0; }
+.insight-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.insight-chip {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  font-size: 12px; font-weight: 500;
+  color: var(--text-2);
+  background: oklch(100% 0 0 / 0.05);
+  border: 1px solid oklch(100% 0 0 / 0.07);
+  transition: background 0.3s, color 0.3s;
+}
+.insight-chip::before {
+  content: ''; width: 4px; height: 4px; border-radius: 50%;
+  background: var(--accent); opacity: 0.85;
+}
+
+/* ═══════════════════════════════════════════════
+   C. 天气卡片
+   ═══════════════════════════════════════════════ */
+.weather-card { display: flex; flex-direction: column; gap: 14px; }
+.weather-top { display: flex; align-items: center; gap: 12px; }
+.weather-icon {
+  font-size: 40px; line-height: 1; flex-shrink: 0;
+  filter: drop-shadow(0 2px 10px oklch(88% 0.07 90 / 0.16));
+}
+.weather-main { flex: 1; min-width: 0; }
+.weather-temp-row { display: flex; align-items: baseline; gap: 8px; }
+.weather-temp {
+  font-size: 30px; font-weight: 500; letter-spacing: -0.03em; line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+.weather-range { font-size: 12px; color: var(--text-3); font-variant-numeric: tabular-nums; }
+.weather-desc {
+  margin-top: 2px; font-size: 13px; color: var(--text-2); font-weight: 500;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.weather-place {
+  font-size: 11px; color: var(--text-3); font-weight: 600;
+  padding: 4px 9px; border-radius: 999px;
+  background: oklch(100% 0 0 / 0.04);
+  border: 1px solid oklch(100% 0 0 / 0.06);
+  white-space: nowrap;
+}
+.weather-hourly {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
+}
+.hour-cell {
+  display: flex; flex-direction: column; align-items: center; gap: 3px;
+  padding: 9px 4px 8px;
+  border-radius: 14px;
+  background: oklch(100% 0 0 / 0.03);
+  border: 1px solid oklch(100% 0 0 / 0.035);
+}
+.hour-cell.now { background: oklch(100% 0 0 / 0.06); border-color: oklch(100% 0 0 / 0.08); }
+.hour-time { font-size: 10.5px; color: var(--text-3); font-variant-numeric: tabular-nums; }
+.hour-icon { font-size: 16px; line-height: 1.2; }
+.hour-temp { font-size: 12.5px; font-weight: 600; color: var(--text-2); font-variant-numeric: tabular-nums; }
+.hour-bar { width: 22px; height: 3px; border-radius: 2px; background: oklch(100% 0 0 / 0.07); overflow: hidden; }
+.hour-bar i { display: block; height: 100%; border-radius: 2px; background: linear-gradient(90deg, var(--accent), oklch(88% 0.07 90)); opacity: 0.8; }
+
+.weather-facts {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid oklch(100% 0 0 / 0.05);
+}
+.fact { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.fact-k { font-size: 10.5px; color: var(--text-3); }
+.fact-v { font-size: 13px; font-weight: 600; color: var(--text-2); font-variant-numeric: tabular-nums; }
+.weather-source { font-size: 10.5px; color: var(--text-4); text-align: right; letter-spacing: 0.02em; }
+
+/* ═══════════════════════════════════════════════
+   D. 统计网格
+   ═══════════════════════════════════════════════ */
+.stats-grid {
+  display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;
+}
+.stat-card {
+  position: relative; overflow: hidden;
+  padding: 14px 10px 12px;
+  border-radius: 20px;
+  text-align: center;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--shadow-1), var(--glass-inset);
+  backdrop-filter: blur(18px) saturate(1.1);
+  -webkit-backdrop-filter: blur(18px) saturate(1.1);
+  transition: transform 0.45s var(--ease-out), border-color 0.4s;
+}
+.stat-card::before {
+  content: ''; position: absolute; top: 0; left: 22%; right: 22%; height: 2px; border-radius: 0 0 3px 3px;
+  background: var(--stat-color, var(--accent));
+  opacity: 0.85;
+}
+.stat-icon { font-size: 15px; margin-bottom: 4px; opacity: 0.95; }
+.stat-value {
+  font-size: clamp(22px, 6vw, 27px); font-weight: 650; letter-spacing: -0.025em;
+  font-variant-numeric: tabular-nums; line-height: 1.15;
+}
+.stat-label { font-size: 11px; color: var(--text-3); margin-top: 3px; letter-spacing: 0.02em; }
+.s-yellow { --stat-color: var(--c-yellow); }
+.s-blue   { --stat-color: var(--c-blue); }
+.s-green  { --stat-color: var(--c-green); }
+.s-cyan   { --stat-color: var(--c-cyan); }
+
+/* ═══════════════════════════════════════════════
+   E. 活力环（三环仪表）
+   ═══════════════════════════════════════════════ */
+.vitals-card { display: flex; flex-direction: column; gap: 14px; }
+.vitals-head { display: flex; align-items: center; justify-content: space-between; }
+.vitals-sub { font-size: 12px; color: var(--text-3); }
+.vitals-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.vital { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.vital-ring {
+  --p: 0;
+  --ring-color: var(--accent);
+  position: relative;
+  width: 84px; height: 84px;
+  border-radius: 50%;
+  background: conic-gradient(var(--ring-color) calc(var(--p) * 1%), oklch(100% 0 0 / 0.065) 0);
+  display: grid; place-items: center;
+  transition: background 0.2s linear;
+}
+.vital-ring::before {
+  content: ''; position: absolute; inset: 5px; border-radius: 50%;
+  background: oklch(6% 0.006 var(--accent-h));
+  box-shadow: inset 0 1px 2px oklch(0% 0 0 / 0.5);
+}
+.vital-ring-inner { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; }
+.vital-num { font-size: 19px; font-weight: 650; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.vital-unit { font-size: 10px; color: var(--text-3); margin-top: 1px; }
+.vital-label { font-size: 12px; color: var(--text-2); font-weight: 500; }
+.ring-smile { --ring-color: var(--c-yellow); }
+.ring-energy { --ring-color: var(--c-cyan); }
+.ring-stress { --ring-color: var(--c-green); }
+
+/* ═══════════════════════════════════════════════
+   F. 心境能量条
+   ═══════════════════════════════════════════════ */
+.mood-card { display: flex; flex-direction: column; gap: 13px; }
+.mood-row { display: flex; flex-direction: column; gap: 7px; }
+.mood-row + .mood-row { padding-top: 13px; border-top: 1px solid oklch(100% 0 0 / 0.05); }
+.mood-label { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.mood-name { font-size: 13px; font-weight: 550; color: var(--text-2); }
+.mood-val { font-size: 12px; color: var(--text-3); font-variant-numeric: tabular-nums; }
+.mood-track { height: 7px; border-radius: 999px; background: oklch(100% 0 0 / 0.055); overflow: hidden; }
+.mood-fill {
+  height: 100%; width: 0; border-radius: 999px;
+  transition: width 1.6s var(--ease-out);
+  will-change: width;
+}
+.mood-fill.mood   { background: linear-gradient(90deg, var(--c-cyan), var(--c-blue) 55%, var(--c-purple)); }
+.mood-fill.energy { background: linear-gradient(90deg, var(--c-yellow), var(--c-orange) 60%, var(--c-coral)); }
+
+/* ═══════════════════════════════════════════════
+   G. 心情弧线 / 7 日趋势
+   ═══════════════════════════════════════════════ */
+.arc-card, .chart-card { display: flex; flex-direction: column; gap: 12px; }
+.arc-header { display: flex; align-items: center; gap: 11px; }
+.arc-icon {
+  width: 40px; height: 40px; flex-shrink: 0;
+  display: grid; place-items: center;
+  font-size: 20px; border-radius: 13px;
+  background: oklch(100% 0 0 / 0.05);
+  border: 1px solid oklch(100% 0 0 / 0.06);
+}
+.arc-title { font-size: 15px; font-weight: 600; }
+.arc-desc { font-size: 12.5px; color: var(--text-3); line-height: 1.55; margin-top: 2px; }
+.viz-frame {
+  position: relative;
+  border-radius: var(--radius-inner);
+  background: oklch(100% 0 0 / 0.022);
+  border: 1px solid oklch(100% 0 0 / 0.04);
+  overflow: hidden;
+}
+.arc-visual { height: 86px; }
+.chart-visual { height: 82px; }
+.viz-canvas { display: block; width: 100%; height: 100%; }
+.viz-axis {
+  display: flex; justify-content: space-between;
+  padding: 0 6px; margin-top: -2px;
+  font-size: 10.5px; color: var(--text-4); font-variant-numeric: tabular-nums;
+}
+.chart-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.chart-summary { font-size: 12px; color: var(--text-3); font-variant-numeric: tabular-nums; }
+
+/* ═══════════════════════════════════════════════
+   H. 呼吸引导（可交互）
+   ═══════════════════════════════════════════════ */
+.breath-card {
+  display: flex; align-items: center; gap: 16px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.4s var(--ease-out), border-color 0.4s, box-shadow 0.4s;
+}
+.breath-card:active { transform: scale(0.992); }
+.breath-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.breath-orbit {
+  position: relative; width: 86px; height: 86px; flex-shrink: 0;
+  display: grid; place-items: center;
+}
+.breath-aura {
+  position: absolute; inset: 4px; border-radius: 50%;
+  background: radial-gradient(circle, oklch(82% 0.07 200 / 0.16) 0%, transparent 68%);
+  opacity: 0.55;
+  transition: opacity 0.8s var(--ease-smooth), transform 0.8s var(--ease-smooth);
+}
+.breath-card.running .breath-aura { opacity: 1; transform: scale(1.08); }
+.breath-circle {
+  position: relative; z-index: 1;
+  width: 66px; height: 66px; border-radius: 50%;
+  display: grid; place-items: center;
+  font-size: 12.5px; font-weight: 600; letter-spacing: 0.04em;
+  color: oklch(90% 0.06 200);
+  background: radial-gradient(circle at 35% 30%, oklch(100% 0 0 / 0.10), oklch(100% 0 0 / 0.025) 70%);
+  border: 1.5px solid oklch(82% 0.07 200 / 0.55);
+  box-shadow: 0 0 20px oklch(82% 0.07 200 / 0.14), inset 0 1px 0 oklch(100% 0 0 / 0.12);
+  transform: scale(0.88);
+  transition: transform var(--breath-dur, 0.8s) var(--ease-breath), border-color 0.6s, box-shadow 0.6s;
+}
+.breath-card.running .breath-circle {
+  transition-duration: var(--breath-dur, 4s);
+}
+.breath-info { flex: 1; min-width: 0; }
+.breath-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.breath-title { font-size: 14.5px; font-weight: 600; }
+.breath-state { font-size: 11px; color: var(--text-3); white-space: nowrap; }
+.breath-card.running .breath-state { color: oklch(84% 0.07 200); }
+.breath-sub { font-size: 12px; color: var(--text-3); margin-top: 3px; line-height: 1.5; }
+.breath-progress {
+  height: 3px; border-radius: 2px; margin-top: 9px;
+  background: oklch(100% 0 0 / 0.06); overflow: hidden;
+}
+.breath-progress-fill {
+  height: 100%; width: 0; border-radius: 2px;
+  background: linear-gradient(90deg, oklch(82% 0.07 200), oklch(82% 0.08 245));
+  transition: width 0.25s linear;
+}
+.breath-hint { font-size: 10.5px; color: var(--text-4); margin-top: 6px; }
+
+/* ═══════════════════════════════════════════════
+   I. 每日智慧 / 自我对话
+   ═══════════════════════════════════════════════ */
+.tips-card { display: flex; flex-direction: column; gap: 11px; }
+.tips-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.tips-title-wrap { display: flex; align-items: center; gap: 7px; }
+.tips-icon { font-size: 15px; }
+.tips-dots { display: flex; align-items: center; gap: 2px; }
+.tips-dot {
+  width: 22px; height: 28px; padding: 0;
+  display: grid; place-items: center;
+  border-radius: 8px;
+  background: none;
+}
+.tips-dot i {
+  display: block; width: 6px; height: 6px; border-radius: 3px;
+  background: var(--text-4);
+  transition: width 0.4s var(--ease-out), background 0.4s var(--ease-smooth);
+}
+.tips-dot.active i { width: 16px; background: var(--accent); }
+.tips-content {
+  font-size: 13.5px; line-height: 1.7; color: var(--text-2);
+  min-height: 68px;
+  transition: opacity 0.35s var(--ease-smooth), transform 0.35s var(--ease-out);
+}
+.tips-content.swap { opacity: 0; transform: translateY(4px); }
+.tips-content strong { color: var(--text-1); font-weight: 600; }
+
+.self-card { display: flex; flex-direction: column; gap: 9px; }
+.self-quote { display: flex; gap: 10px; }
+.self-icon { font-size: 18px; line-height: 1.4; flex-shrink: 0; opacity: 0.9; }
+.self-text { font-size: 13.5px; line-height: 1.7; color: var(--text-2); transition: opacity 0.3s var(--ease-smooth); }
+.self-affirm {
+  font-size: 12px; font-weight: 550; color: var(--c-green);
+  padding-left: 28px;
+  transition: opacity 0.3s var(--ease-smooth);
+}
+.self-refresh {
+  align-self: flex-end; margin-top: 2px;
+  font-size: 11px; color: var(--text-4);
+  padding: 6px 10px; border-radius: 999px;
+  transition: color 0.3s, background 0.3s;
+}
+.self-refresh:hover { color: var(--text-2); background: oklch(100% 0 0 / 0.05); }
+
+/* ═══════════════════════════════════════════════
+   J. 页脚
+   ═══════════════════════════════════════════════ */
+.footer-card { display: flex; flex-direction: column; gap: 12px; }
+.footer-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.upgrade-badge {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 5px 11px; border-radius: 999px;
+  font-size: 10.5px; font-weight: 650; letter-spacing: 0.10em;
+  color: var(--accent);
+  background: oklch(78% 0.085 var(--accent-h) / 0.09);
+  border: 1px solid oklch(78% 0.085 var(--accent-h) / 0.16);
+}
+.milestone-desc { font-size: 12.5px; line-height: 1.65; color: var(--text-3); }
+.feature-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+.feature-chip {
+  padding: 8px 10px; border-radius: 12px;
+  font-size: 11.5px; color: var(--text-3);
+  background: oklch(100% 0 0 / 0.025);
+  border: 1px solid oklch(100% 0 0 / 0.035);
+}
+.footer-copy { font-size: 10.5px; color: var(--text-4); text-align: center; }
+
+/* ═══════════════════════════════════════════════
+   K. 入场与动效
+   ═══════════════════════════════════════════════ */
+.reveal {
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity 0.75s var(--ease-out), transform 0.75s var(--ease-out);
+  transition-delay: var(--d, 0ms);
+}
+.reveal.in { opacity: 1; transform: none; }
+
+/* ═══════════════════════════════════════════════
+   L. 桌面真机预览（≥960px）
+   ═══════════════════════════════════════════════ */
+@media (min-width: 960px) {
+  html { height: 100%; }
+  body {
+    height: 100vh; overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+    background: #050507;
+    perspective: 2400px;
+  }
+  /* 桌面环境光 */
+  body::before {
+    content: '';
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background:
+      radial-gradient(ellipse 52% 42% at 50% 108%, oklch(16% 0.03 var(--accent-h) / 0.55) 0%, transparent 62%),
+      radial-gradient(ellipse 38% 34% at 16% 12%, oklch(10% 0.025 calc(var(--accent-h) + 60) / 0.42) 0%, transparent 65%),
+      radial-gradient(ellipse 36% 32% at 86% 18%, oklch(9% 0.02 calc(var(--accent-h) - 50) / 0.38) 0%, transparent 62%),
+      #050507;
+  }
+  /* 暗角 */
+  body::after {
+    content: '';
+    position: fixed; inset: 0; z-index: 2; pointer-events: none;
+    background: radial-gradient(ellipse 78% 78% at 50% 50%, transparent 52%, oklch(0% 0 0 / 0.6) 100%);
+  }
+  .bg-base, .bg-stars { display: none; }
+  .bg-bloom { z-index: 1; inset: 0; }
+
+  .device-shell {
+    display: block;
+    position: relative; z-index: 3;
+    width: 430px;
+    height: min(886px, 92vh);
+    padding: 11px;
+    border-radius: 54px;
+    background: linear-gradient(148deg,
+      oklch(24% 0.012 var(--accent-h)) 0%,
+      oklch(10% 0.006 var(--accent-h)) 34%,
+      oklch(7% 0.004 var(--accent-h)) 60%,
+      oklch(19% 0.012 var(--accent-h)) 100%);
+    box-shadow:
+      var(--shadow-3),
+      0 0 0 1px oklch(100% 0 0 / 0.075),
+      inset 0 1px 0 oklch(100% 0 0 / 0.16),
+      inset 0 -1px 0 oklch(0% 0 0 / 0.65),
+      0 0 130px oklch(78% 0.085 var(--accent-h) / 0.075);
+    transform: rotateX(var(--tilt-y, 0deg)) rotateY(var(--tilt-x, 0deg));
+    transition: transform 0.7s var(--ease-out);
+    will-change: transform;
+  }
+  .device-shell::before {
+    content: ''; position: absolute; inset: 8px; border-radius: 47px;
+    border: 1px solid oklch(0% 0 0 / 0.55);
+    pointer-events: none; z-index: 6;
+  }
+  .device-notch {
+    display: block;
+    position: absolute; top: 24px; left: 50%;
+    width: 11px; height: 11px; margin-left: -5.5px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 38% 36%, oklch(14% 0.012 250) 0%, #000 62%);
+    box-shadow: 0 0 0 1px oklch(100% 0 0 / 0.07), inset 0 0 2px #000;
+    z-index: 8; pointer-events: none;
+  }
+  .app-container {
+    height: 100%; overflow-y: auto; overflow-x: hidden;
+    border-radius: 43px;
+    margin: 0; max-width: none; width: 100%;
+    padding: 44px 15px 28px;
+    background: radial-gradient(ellipse 130% 55% at 50% 0%, oklch(6.5% 0.012 var(--accent-h)) 0%, #000 60%);
+    scrollbar-width: none;
+    overscroll-behavior: contain;
+    transition: transform 60s linear;
+  }
+  .app-container::-webkit-scrollbar { width: 0; height: 0; }
+
+  /* 桌面侧边说明（宽屏出现） */
+  @media (min-width: 1220px) {
+    .stage-caption {
+      display: block;
+      position: fixed; z-index: 4;
+      right: calc(50% + 262px); top: 50%;
+      transform: translateY(-50%);
+      width: 232px; text-align: right;
+      pointer-events: none;
+    }
+    .stage-kicker {
+      font-size: 11px; font-weight: 650; letter-spacing: 0.26em; text-transform: uppercase;
+      color: var(--text-4);
+    }
+    .stage-title {
+      margin-top: 8px;
+      font-size: 34px; font-weight: 200; letter-spacing: -0.03em; line-height: 1.1;
+      color: var(--text-2);
+    }
+    .stage-sub {
+      margin-top: 6px;
+      font-size: 13px; font-weight: 500; letter-spacing: 0.08em;
+      color: var(--accent);
+    }
+    .stage-line {
+      width: 100%; height: 1px; margin: 18px 0;
+      background: linear-gradient(270deg, oklch(100% 0 0 / 0.12), transparent);
+    }
+    .stage-meta { font-size: 12px; line-height: 1.8; color: var(--text-3); }
+    .stage-legend { margin-top: 20px; font-size: 11px; line-height: 2; color: var(--text-4); }
+  }
+  @media (min-width: 1220px) {
+    .stage-foot {
+      display: block;
+      position: fixed; z-index: 4;
+      left: 50%; bottom: 20px; transform: translateX(-50%);
+      font-size: 10.5px; letter-spacing: 0.12em; color: var(--text-4);
+      pointer-events: none; white-space: nowrap;
+    }
+  }
+}
+
+/* ═══════════════════════════════════════════════
+   M. 响应式微调
+   ═══════════════════════════════════════════════ */
+@media (max-width: 360px) {
+  :root { --pad-card: 17px; --gap: 12px; }
+  .vital-ring { width: 74px; height: 74px; }
+  .vital-num { font-size: 17px; }
+  .clock-time { font-size: 52px; }
+  .weather-facts { grid-template-columns: repeat(4, 1fr); gap: 4px; }
+  .fact-v { font-size: 12px; }
+}
+@media (min-height: 900px) and (max-width: 959px) {
+  .app-container { padding-bottom: 56px; }
+}
+
+/* ═══════════════════════════════════════════════
+   N. 减少动态效果
+   ═══════════════════════════════════════════════ */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .reveal { opacity: 1; transform: none; }
+  .bg-bloom { animation: none; }
+  .breath-circle { transition-duration: 0.01ms !important; }
+}
+</style>
+</head>
+<body class="dp-morning">
+
+<!-- 背景层 -->
+<div class="bg-base"></div>
+<div class="bg-bloom" id="bgBloom" aria-hidden="true"></div>
+<canvas class="bg-stars" id="particlesCanvas" aria-hidden="true"></canvas>
+
+<!-- 桌面预览侧边说明 -->
+<aside class="stage-caption" aria-hidden="true">
+  <div class="stage-kicker">SmileTracker</div>
+  <div class="stage-title">Still Orbit</div>
+  <div class="stage-sub">v16.0 · 静轨</div>
+  <div class="stage-line"></div>
+  <div class="stage-meta" id="stageMeta">正在感知环境…</div>
+  <div class="stage-legend">情境感知 · 空间深度<br>静谧可读 · OLED 友好</div>
+</aside>
+
+<!-- 真机外壳（仅桌面预览生效） -->
+<div class="device-shell" id="deviceShell">
+  <div class="device-notch" aria-hidden="true"></div>
+
+  <main class="app-container" id="appContainer">
+
+    <!-- A. 头部时钟 -->
+    <header class="hero reveal" style="--d:0ms">
+      <div class="hero-top">
+        <span class="chip">
+          <span class="chip-dot"></span>
+          <span id="contextText">正在感知环境…</span>
+        </span>
+        <span class="online-badge" id="onlineBadge"><span class="dot"></span><span id="onlineText">在线</span></span>
+      </div>
+      <div class="clock-time" id="clockTime">--:--</div>
+      <div class="clock-meta">
+        <span id="clockDate">加载中…</span>
+        <span class="sep">·</span>
+        <span class="clock-greeting" id="clockGreeting">✨ 正在连接…</span>
+      </div>
+      <div class="hero-rule"></div>
+    </header>
+
+    <!-- B. 今日洞察 -->
+    <section class="glass-card insight-card reveal" id="insightCard" style="--d:50ms" aria-live="polite">
+      <div class="insight-head">
+        <div class="insight-badge"><span id="insightIcon">🌿</span></div>
+        <div class="insight-titles">
+          <div class="card-eyebrow">今日洞察 · Insight</div>
+          <h2 class="insight-title" id="insightTitle">正在读取今日节律…</h2>
+        </div>
+        <button class="icon-btn" id="insightNext" type="button" aria-label="换一条洞察" title="换一条">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12a9 9 0 1 1-2.64-6.36"></path>
+            <path d="M21 3v6h-6"></path>
+          </svg>
+        </button>
+      </div>
+      <p class="insight-text" id="insightText">正在结合时段、天气与近 7 日节律生成建议。</p>
+      <div class="insight-chips" id="insightChips"></div>
+    </section>
+
+    <!-- C. 实时天气 -->
+    <section class="glass-card weather-card reveal" id="weatherCard" style="--d:100ms">
+      <div class="weather-top">
+        <div class="weather-icon" id="weatherIcon">🌤️</div>
+        <div class="weather-main">
+          <div class="weather-temp-row">
+            <span class="weather-temp" id="weatherTemp">--°</span>
+            <span class="weather-range" id="weatherRange">-- / --</span>
+          </div>
+          <div class="weather-desc" id="weatherCondition">正在获取天气…</div>
+        </div>
+        <span class="weather-place" id="weatherPlace">青岛</span>
+      </div>
+      <div class="weather-hourly" id="weatherHourly" aria-label="逐时预报"></div>
+      <div class="weather-facts">
+        <div class="fact"><span class="fact-k">体感</span><span class="fact-v" id="wxFelt">--°</span></div>
+        <div class="fact"><span class="fact-k">湿度</span><span class="fact-v" id="wxHum">--%</span></div>
+        <div class="fact"><span class="fact-k">风速</span><span class="fact-v" id="wxWind">--</span></div>
+        <div class="fact"><span class="fact-k">空气</span><span class="fact-v" id="wxAqi">--</span></div>
+      </div>
+      <div class="weather-source" id="weatherSource">Open-Meteo · 连接中</div>
+    </section>
+
+    <!-- D. 统计网格 -->
+    <section class="stats-grid reveal" style="--d:150ms" aria-label="今日统计">
+      <div class="stat-card s-yellow">
+        <div class="stat-icon" aria-hidden="true">😊</div>
+        <div class="stat-value" id="statSmiles">--</div>
+        <div class="stat-label">今日微笑</div>
+      </div>
+      <div class="stat-card s-blue">
+        <div class="stat-icon" aria-hidden="true">📊</div>
+        <div class="stat-value" id="statSamples">--</div>
+        <div class="stat-label">采样次数</div>
+      </div>
+      <div class="stat-card s-green">
+        <div class="stat-icon" aria-hidden="true">🔥</div>
+        <div class="stat-value" id="statStreak">--</div>
+        <div class="stat-label">连续记录</div>
+      </div>
+      <div class="stat-card s-cyan">
+        <div class="stat-icon" aria-hidden="true">🎯</div>
+        <div class="stat-value" id="statFocus">--</div>
+        <div class="stat-label">专注评分</div>
+      </div>
+    </section>
+
+    <!-- E. 活力三环 -->
+    <section class="glass-card vitals-card reveal" style="--d:200ms" aria-label="状态指数">
+      <div class="vitals-head">
+        <h2 class="card-title">今日状态</h2>
+        <span class="vitals-sub" id="vitalsSub">实时情绪采样</span>
+      </div>
+      <div class="vitals-row">
+        <div class="vital">
+          <div class="vital-ring ring-smile" id="ringSmile" style="--p:0">
+            <div class="vital-ring-inner">
+              <span class="vital-num" id="metricSmile">--</span>
+              <span class="vital-unit">微笑</span>
+            </div>
+          </div>
+          <span class="vital-label">微笑占比</span>
+        </div>
+        <div class="vital">
+          <div class="vital-ring ring-energy" id="ringEnergy" style="--p:0">
+            <div class="vital-ring-inner">
+              <span class="vital-num" id="metricEnergy">--</span>
+              <span class="vital-unit">活力</span>
+            </div>
+          </div>
+          <span class="vital-label">活力指数</span>
+        </div>
+        <div class="vital">
+          <div class="vital-ring ring-stress" id="ringStress" style="--p:0">
+            <div class="vital-ring-inner">
+              <span class="vital-num" id="metricStress">--</span>
+              <span class="vital-unit">压力</span>
+            </div>
+          </div>
+          <span class="vital-label" id="stressLabel">压力等级</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- F. 心境能量条 -->
+    <section class="glass-card mood-card reveal" style="--d:250ms" aria-label="心境与能量">
+      <div class="mood-row">
+        <div class="mood-label">
+          <span class="mood-name">🧘 当前心境</span>
+          <span class="mood-val" id="moodValue">分析中…</span>
+        </div>
+        <div class="mood-track"><div class="mood-fill mood" id="moodFill"></div></div>
+      </div>
+      <div class="mood-row">
+        <div class="mood-label">
+          <span class="mood-name">🌟 活力能量</span>
+          <span class="mood-val" id="energyValue">--</span>
+        </div>
+        <div class="mood-track"><div class="mood-fill energy" id="energyFill"></div></div>
+      </div>
+    </section>
+
+    <!-- G. 心情弧线 -->
+    <section class="glass-card arc-card reveal" style="--d:300ms">
+      <div class="arc-header">
+        <div class="arc-icon" id="arcIcon">🌊</div>
+        <div>
+          <h2 class="arc-title" id="arcTitle">正在计算…</h2>
+          <div class="arc-desc" id="arcDesc">系统正在分析你今天的情绪节律</div>
+        </div>
+      </div>
+      <div class="viz-frame arc-visual">
+        <canvas class="viz-canvas" id="arcCanvas"></canvas>
+      </div>
+      <div class="viz-axis" aria-hidden="true">
+        <span>06:00</span><span>12:00</span><span>18:00</span><span>24:00</span>
+      </div>
+    </section>
+
+    <!-- H. 7 日趋势 -->
+    <section class="glass-card chart-card reveal" style="--d:350ms">
+      <div class="chart-head">
+        <h2 class="card-title">📈 7 日微笑趋势</h2>
+        <span class="chart-summary" id="trendSummary">—</span>
+      </div>
+      <div class="viz-frame chart-visual">
+        <canvas class="viz-canvas" id="trendCanvas"></canvas>
+      </div>
+      <div class="viz-axis" id="trendAxis" aria-hidden="true"></div>
+    </section>
+
+    <!-- I. 呼吸引导 -->
+    <section class="glass-card breath-card reveal" id="breathCard" style="--d:400ms" role="button" tabindex="0" aria-label="4-7-8 呼吸引导，按回车或轻触开始">
+      <div class="breath-orbit">
+        <div class="breath-aura" aria-hidden="true"></div>
+        <div class="breath-circle" id="breathCircle"><span id="breathPhase">呼吸</span></div>
+      </div>
+      <div class="breath-info">
+        <div class="breath-head">
+          <span class="breath-title">4-7-8 呼吸引导</span>
+          <span class="breath-state" id="breathState">轻触开始</span>
+        </div>
+        <div class="breath-sub">吸气 4 秒 · 屏息 7 秒 · 呼气 8 秒</div>
+        <div class="breath-progress"><div class="breath-progress-fill" id="breathProgress"></div></div>
+        <div class="breath-hint" id="breathHint">跟随圆环的缩放，让呼吸慢下来</div>
+      </div>
+    </section>
+
+    <!-- J. 每日智慧 -->
+    <section class="glass-card tips-card reveal" style="--d:450ms">
+      <div class="tips-head">
+        <div class="tips-title-wrap">
+          <span class="tips-icon" aria-hidden="true">💡</span>
+          <span class="card-title">每日智慧</span>
+        </div>
+        <div class="tips-dots" id="tipsDots" role="tablist" aria-label="智慧条目"></div>
+      </div>
+      <div class="tips-content" id="tipsContent">正在加载个性化建议…</div>
+    </section>
+
+    <!-- K. 自我对话 -->
+    <section class="glass-card self-card reveal" style="--d:500ms">
+      <div class="self-quote">
+        <div class="self-icon" aria-hidden="true">🪞</div>
+        <div class="self-text" id="selfText">正在生成今日自我对话…</div>
+      </div>
+      <div class="self-affirm" id="selfAffirm"></div>
+      <button class="self-refresh" id="selfRefresh" type="button">换一句</button>
+    </section>
+
+    <!-- L. 页脚 -->
+    <footer class="glass-card footer-card reveal" style="--d:550ms">
+      <div class="footer-top">
+        <span class="upgrade-badge">✦ v16.0 STILL ORBIT</span>
+        <span class="online-badge" id="onlineBadge2"><span class="dot"></span><span>在线</span></span>
+      </div>
+      <div class="milestone-desc" id="milestoneDesc">静轨 — Liquid Glass 15 · 情境感知 2.0 · 真机预览 · 空间深度 · 情绪神经科学 3.0</div>
+      <div class="feature-grid" aria-label="特性">
+        <div class="feature-chip">🌐 实时天气 · 逐时</div>
+        <div class="feature-chip">🧠 情境洞察引擎</div>
+        <div class="feature-chip">🫧 4-7-8 交互呼吸</div>
+        <div class="feature-chip">📊 7 日趋势</div>
+        <div class="feature-chip">💎 Liquid Glass 15</div>
+        <div class="feature-chip">📱 真机预览</div>
+        <div class="feature-chip">🛡️ OLED 防烧屏</div>
+        <div class="feature-chip">⚡ 低功耗动效</div>
+      </div>
+      <div class="footer-copy">© 2026 ykz200 · SmileTracker v16.0 · MIT License</div>
+    </footer>
+
+  </main>
+</div>
+
+<div class="stage-foot" aria-hidden="true">移动鼠标 · 视角微倾 · 手机端自动适配</div>
+
+<script>
+/* ═══════════════════════════════════════════════════════════════
+   SmileTracker v16.0 "Still Orbit · 静轨" — 核心脚本
+   情境感知 · 真实天气 · 交互呼吸 · 舒适渲染 · 真机预览
+   ═══════════════════════════════════════════════════════════════ */
+(function () {
+  'use strict';
+
+  const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const $ = (id) => document.getElementById(id);
+  const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
+  function timeoutSignal(ms) {
+    return (typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function')
+      ? AbortSignal.timeout(ms) : undefined;
+  }
+
+  /* ── 伪随机（按日期稳定，让每天都“活”一点但刷新不跳变） ── */
+  function hashSeed(str) {
+    let h = 2166136261;
+    for (let i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return h >>> 0;
+  }
+  function mulberry32(a) {
+    return function () {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function dateKey(d) {
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+
+  /* ═══════════════ A. 时段与情境 ═══════════════ */
+  const DP_LABEL = {
+    night: '夜晚', morning: '清晨', noon: '午间',
+    afternoon: '午后', evening: '傍晚', lateNight: '深夜'
+  };
+  const DP_GREET = {
+    night: ['🌙 夜深了', '🌟 星光相伴', '🦉 夜晚安宁'],
+    morning: ['☀️ 早上好', '🌅 晨光正好', '🐦 鸟鸣花开'],
+    noon: ['🌤 午间愉快', '🍱 午餐时光', '💪 状态正佳'],
+    afternoon: ['🌅 下午加油', '☕ 茶歇时光', '📈 持续进步'],
+    evening: ['🌆 下班了', '🌈 晚霞满天', '🏠 回家路上'],
+    lateNight: ['🌙 夜深了', '💤 该休息了', '🌃 月色如水']
+  };
+
+  function getDaypart(date) {
+    const h = (date || new Date()).getHours();
+    if (h < 6) return 'night';
+    if (h < 11) return 'morning';
+    if (h < 14) return 'noon';
+    if (h < 18) return 'afternoon';
+    if (h < 22) return 'evening';
+    return 'lateNight';
+  }
+
+  let currentDaypart = getDaypart();
+  function applyDaypartClass() {
+    const dp = getDaypart();
+    const changed = dp !== currentDaypart;
+    currentDaypart = dp;
+    const classes = ['dp-night', 'dp-morning', 'dp-noon', 'dp-afternoon', 'dp-evening', 'dp-lateNight'];
+    classes.forEach(c => document.body.classList.remove(c));
+    document.body.classList.add('dp-' + dp);
+    if (changed) {
+      updateGreeting();
+      renderInsight(false);
+      drawArc();
+    }
+  }
+
+  /* ═══════════════ B. 时钟与问候 ═══════════════ */
+  let greetingText = '';
+  function updateGreeting() {
+    const dp = getDaypart();
+    const seed = hashSeed(dateKey(new Date()) + dp);
+    const arr = DP_GREET[dp] || DP_GREET.morning;
+    greetingText = arr[seed % arr.length];
+    if ($('clockGreeting')) $('clockGreeting').textContent = greetingText;
+  }
+
+  function updateClock() {
+    const now = new Date();
+    const hh = String(now.getHours()).padStart(2, '0');
+    const mm = String(now.getMinutes()).padStart(2, '0');
+    if ($('clockTime')) $('clockTime').textContent = hh + ':' + mm;
+    const days = ['日', '一', '二', '三', '四', '五', '六'];
+    const dateText = `${now.getMonth() + 1}月${now.getDate()}日 · 周${days[now.getDay()]}`;
+    if ($('clockDate')) $('clockDate').textContent = dateText;
+    updateStageMeta();
+  }
+
+  function updateStageMeta() {
+    const now = new Date();
+    const dp = getDaypart();
+    const wx = weatherState.current;
+    const wxText = wx ? ` · ${wx.desc} ${Math.round(wx.temp)}°` : '';
+    if ($('stageMeta')) {
+      $('stageMeta').innerHTML = `${now.getMonth() + 1} 月 ${now.getDate()} 日 · ${DP_LABEL[dp]}${wxText}`;
+    }
+    if ($('contextText')) {
+      const icon = wx ? (WMO[wx.code] ? WMO[wx.code][1] : '🌤️') : '🌿';
+      $('contextText').textContent = wx
+        ? `${DP_LABEL[dp]} · ${icon} ${wx.desc} ${Math.round(wx.temp)}°`
+        : `${DP_LABEL[dp]} · 正在感知环境…`;
+    }
+  }
+
+  /* ═══════════════ C. 联网天气（Open-Meteo · 无需 Key） ═══════════════ */
+  const WMO = {
+    0: ['晴朗', '☀️', 'clear'], 1: ['大部晴', '🌤️', 'clear'], 2: ['多云', '⛅', 'cloudy'], 3: ['阴', '☁️', 'cloudy'],
+    45: ['雾', '🌫️', 'fog'], 48: ['雾凇', '🌫️', 'fog'],
+    51: ['小毛雨', '🌦️', 'rain'], 53: ['毛雨', '🌦️', 'rain'], 55: ['大毛雨', '🌧️', 'rain'],
+    56: ['冻毛雨', '🌧️', 'rain'], 57: ['强冻毛雨', '🌧️', 'rain'],
+    61: ['小雨', '🌦️', 'rain'], 63: ['中雨', '🌧️', 'rain'], 65: ['大雨', '🌧️', 'rain'],
+    66: ['冻雨', '🌨️', 'rain'], 67: ['强冻雨', '🌨️', 'rain'],
+    71: ['小雪', '🌨️', 'snow'], 73: ['中雪', '❄️', 'snow'], 75: ['大雪', '❄️', 'snow'], 77: ['雪粒', '❄️', 'snow'],
+    80: ['阵雨', '🌦️', 'rain'], 81: ['强阵雨', '🌧️', 'rain'], 82: ['暴雨', '⛈️', 'storm'],
+    85: ['阵雪', '🌨️', 'snow'], 86: ['强阵雪', '❄️', 'snow'],
+    95: ['雷暴', '⛈️', 'storm'], 96: ['雷暴冰雹', '⛈️', 'storm'], 99: ['强雷暴', '⛈️', 'storm']
+  };
+  const FALLBACK_LOC = { lat: 36.0671, lon: 120.3826, name: '青岛' };
+  const WX_CACHE_KEY = 'st-v16-weather';
+  const weatherState = { current: null, hourly: [], aqi: null, place: FALLBACK_LOC.name, ts: 0 };
+
+  function applyWeatherClass(kind) {
+    ['wx-clear', 'wx-cloudy', 'wx-rain', 'wx-snow', 'wx-fog', 'wx-storm'].forEach(c => document.body.classList.remove(c));
+    if (kind) document.body.classList.add('wx-' + kind);
+  }
+
+  function saveWeatherCache() {
+    try { localStorage.setItem(WX_CACHE_KEY, JSON.stringify(weatherState)); } catch (e) {}
+  }
+  function loadWeatherCache() {
+    try {
+      const raw = localStorage.getItem(WX_CACHE_KEY);
+      if (!raw) return null;
+      const data = JSON.parse(raw);
+      if (!data || !data.current || !data.ts) return null;
+      return data;
+    } catch (e) { return null; }
+  }
+
+  function getPosition() {
+    return new Promise((resolve) => {
+      if (!('geolocation' in navigator)) { resolve(FALLBACK_LOC); return; }
+      let done = false;
+      const finish = (loc) => { if (!done) { done = true; resolve(loc); } };
+      const timer = setTimeout(() => finish(FALLBACK_LOC), 3500);
+      try {
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            clearTimeout(timer);
+            finish({ lat: pos.coords.latitude, lon: pos.coords.longitude, name: '当前位置' });
+          },
+          () => { clearTimeout(timer); finish(FALLBACK_LOC); },
+          { timeout: 3000, maximumAge: 600000 }
+        );
+      } catch (e) { clearTimeout(timer); finish(FALLBACK_LOC); }
+    });
+  }
+
+  async function fetchWeather(force) {
+    const cache = loadWeatherCache();
+    const fresh = cache && (Date.now() - cache.ts < 20 * 60 * 1000);
+    if (cache && (!weatherState.current || force)) {
+      Object.assign(weatherState, cache);
+      renderWeather();
+      if (fresh && !force) { setOnline(true); updateStageMeta(); return; }
+    }
+    try {
+      const loc = await getPosition();
+      const url = `https://api.open-meteo.com/v1/forecast?latitude=${loc.lat}&longitude=${loc.lon}` +
+        '&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m' +
+        '&hourly=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min' +
+        '&timezone=auto&forecast_days=2';
+      const resp = await fetch(url, { signal: timeoutSignal(9000) });
+      if (!resp.ok) throw new Error('weather ' + resp.status);
+      const data = await resp.json();
+      const cur = data.current;
+      const wInfo = WMO[cur.weather_code] || ['未知', '🌤️', 'clear'];
+      weatherState.current = {
+        temp: cur.temperature_2m,
+        feels: cur.apparent_temperature,
+        hum: cur.relative_humidity_2m,
+        wind: cur.wind_speed_10m,
+        code: cur.weather_code,
+        desc: wInfo[0],
+        kind: wInfo[2],
+        tmax: data.daily && data.daily.temperature_2m_max ? data.daily.temperature_2m_max[0] : null,
+        tmin: data.daily && data.daily.temperature_2m_min ? data.daily.temperature_2m_min[0] : null
+      };
+      weatherState.hourly = buildHourly(data.hourly);
+      weatherState.place = loc.name;
+      weatherState.ts = Date.now();
+
+      /* 空气质量（失败不影响主流程） */
+      try {
+        const aqiResp = await fetch(
+          `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${loc.lat}&longitude=${loc.lon}&current=us_aqi`,
+          { signal: timeoutSignal(6000) }
+        );
+        if (aqiResp.ok) {
+          const aqiData = await aqiResp.json();
+          weatherState.aqi = aqiData.current ? aqiData.current.us_aqi : null;
+        }
+      } catch (e) { /* 保留旧值 */ }
+
+      saveWeatherCache();
+      renderWeather();
+      setOnline(true);
+    } catch (e) {
+      if (cache) {
+        Object.assign(weatherState, cache);
+        renderWeather();
+      } else {
+        renderWeatherFallback();
+      }
+      setOnline(false);
+    }
+    updateStageMeta();
+    renderInsight(false);
+  }
+
+  function buildHourly(hourly) {
+    if (!hourly || !hourly.time || !hourly.time.length) return [];
+    const now = new Date();
+    const nowKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}T${String(now.getHours()).padStart(2, '0')}:00`;
+    let start = hourly.time.findIndex(t => t >= nowKey);
+    if (start < 0) start = 0;
+    const out = [];
+    for (let i = start; i < Math.min(start + 4, hourly.time.length); i++) {
+      out.push({
+        time: hourly.time[i],
+        temp: hourly.temperature_2m[i],
+        code: hourly.weather_code[i]
+      });
+    }
+    return out;
+  }
+
+  function renderWeather() {
+    const w = weatherState.current;
+    if (!w) return;
+    const info = WMO[w.code] || ['未知', '🌤️', 'clear'];
+    $('weatherIcon').textContent = info[1];
+    $('weatherTemp').textContent = `${Math.round(w.temp)}°`;
+    $('weatherRange').textContent = (w.tmin != null && w.tmax != null)
+      ? `${Math.round(w.tmin)}° / ${Math.round(w.tmax)}°` : '';
+    $('weatherCondition').textContent = w.desc;
+    $('weatherPlace').textContent = weatherState.place || FALLBACK_LOC.name;
+    $('wxFelt').textContent = `${Math.round(w.feels)}°`;
+    $('wxHum').textContent = `${Math.round(w.hum)}%`;
+    $('wxWind').textContent = `${Math.round(w.wind)} km/h`;
+
+    const aqi = weatherState.aqi;
+    if (aqi == null) {
+      $('wxAqi').textContent = '—';
+    } else {
+      const lvl = aqi <= 50 ? '优' : aqi <= 100 ? '良' : aqi <= 150 ? '轻' : '中';
+      $('wxAqi').textContent = `${Math.round(aqi)}·${lvl}`;
+    }
+
+    /* 逐时预报 */
+    const hourlyEl = $('weatherHourly');
+    hourlyEl.innerHTML = '';
+    const temps = weatherState.hourly.map(h => h.temp);
+    const tMin = temps.length ? Math.min(...temps) - 1 : 0;
+    const tMax = temps.length ? Math.max(...temps) + 1 : 1;
+    weatherState.hourly.forEach((h, i) => {
+      const hi = WMO[h.code] || ['', '🌤️', 'clear'];
+      const cell = document.createElement('div');
+      cell.className = 'hour-cell' + (i === 0 ? ' now' : '');
+      const hour = i === 0 ? '现在' : `${h.time.split('T')[1].slice(0, 2)}时`;
+      const pct = clamp((h.temp - tMin) / (tMax - tMin || 1), 0.12, 1) * 100;
+      cell.innerHTML =
+        `<span class="hour-time">${hour}</span>` +
+        `<span class="hour-icon" aria-hidden="true">${hi[1]}</span>` +
+        `<span class="hour-temp">${Math.round(h.temp)}°</span>` +
+        `<span class="hour-bar"><i style="width:${pct.toFixed(0)}%"></i></span>`;
+      hourlyEl.appendChild(cell);
+    });
+    if (!weatherState.hourly.length) {
+      hourlyEl.innerHTML = '<div class="hour-cell now"><span class="hour-time">逐时</span><span class="hour-icon">—</span><span class="hour-temp">--°</span></div>';
+    }
+
+    const ts = new Date(weatherState.ts || Date.now());
+    $('weatherSource').textContent = `Open-Meteo · ${String(ts.getHours()).padStart(2, '0')}:${String(ts.getMinutes()).padStart(2, '0')} 更新 · 每 10 分钟刷新`;
+    applyWeatherClass(w.kind);
+  }
+
+  function renderWeatherFallback() {
+    const dp = getDaypart();
+    const offline = {
+      night: { icon: '🌙', desc: '夜晚宁静', temp: '--' },
+      morning: { icon: '🌅', desc: '晨光明媚', temp: '--' },
+      noon: { icon: '☀️', desc: '天气宜人', temp: '--' },
+      afternoon: { icon: '⛅', desc: '午后舒适', temp: '--' },
+      evening: { icon: '🌆', desc: '傍晚惬意', temp: '--' },
+      lateNight: { icon: '🌙', desc: '夜深了', temp: '--' }
+    };
+    const w = offline[dp] || offline.morning;
+    $('weatherIcon').textContent = w.icon;
+    $('weatherCondition').textContent = w.desc + ' · 离线';
+    $('weatherTemp').textContent = w.temp;
+    $('weatherRange').textContent = '';
+    $('weatherSource').textContent = '离线模式 · 显示时段默认氛围';
+    applyWeatherClass(null);
+  }
+
+  function setOnline(on) {
+    ['onlineBadge', 'onlineBadge2'].forEach(id => {
+      const el = $(id);
+      if (!el) return;
+      el.classList.toggle('offline', !on);
+      const txt = el.querySelector('span:last-child');
+      if (txt) txt.textContent = on ? '在线' : '离线';
+    });
+  }
+
+  /* ═══════════════ D. 今日数据（按日期稳定 · 连续记录本地累计） ═══════════════ */
+  const STREAK_KEY = 'st-v16-streak';
+  const today = new Date();
+  const seed = hashSeed(dateKey(today));
+  const rng = mulberry32(seed);
+
+  function loadStreak() {
+    try {
+      const raw = localStorage.getItem(STREAK_KEY);
+      const now = new Date();
+      const todayK = dateKey(now);
+      const yest = new Date(now.getTime() - 86400000);
+      const yestK = dateKey(yest);
+      let s = raw ? JSON.parse(raw) : null;
+      if (!s || typeof s.count !== 'number') s = { last: null, count: 14 };
+      if (s.last === todayK) return s.count;
+      if (s.last === yestK) s.count += 1;
+      else if (s.last !== todayK) s.count = Math.max(s.count, 14);
+      s.last = todayK;
+      localStorage.setItem(STREAK_KEY, JSON.stringify(s));
+      return s.count;
+    } catch (e) { return 14; }
+  }
+
+  const demoData = {
+    smilePercent: 58 + Math.floor(rng() * 14),          // 58 - 71
+    energy: 54 + Math.floor(rng() * 15),                // 54 - 68
+    smileCount: 28 + Math.floor(rng() * 16),            // 28 - 43
+    sampleCount: 280 + Math.floor(rng() * 60),          // 280 - 339
+    streak: loadStreak(),
+    focusScore: 70 + Math.floor(rng() * 15),            // 70 - 84
+    moodScore: 66 + Math.floor(rng() * 13),             // 66 - 78
+    energyScore: 60 + Math.floor(rng() * 15)            // 60 - 74
+  };
+  demoData.stressLevel = demoData.energy >= 62 ? '低' : demoData.energy >= 50 ? '中' : '偏高';
+  const stressRing = demoData.energy >= 62 ? 26 : demoData.energy >= 50 ? 52 : 74;
+
+  /* 7 日趋势：前 6 天按日期种子生成，最后一天 = 今日微笑占比 */
+  const weekTrend = (function () {
+    const arr = [];
+    for (let i = 6; i >= 1; i--) {
+      const d = new Date(today.getTime() - i * 86400000);
+      const r = mulberry32(hashSeed(dateKey(d)));
+      arr.push(48 + Math.floor(r() * 24)); // 48 - 71
+    }
+    arr.push(demoData.smilePercent);
+    return arr;
+  })();
+
+  const trendDelta = weekTrend[weekTrend.length - 1] - weekTrend[0];
+
+  function animateNumber(el, target, suffix, duration, onUpdate) {
+    if (!el) return;
+    suffix = suffix || '';
+    duration = duration || 1100;
+    if (REDUCED) {
+      el.textContent = target + suffix;
+      if (onUpdate) onUpdate(target);
+      return;
+    }
+    const start = performance.now();
+    function tick(now) {
+      const p = Math.min((now - start) / duration, 1);
+      const eased = 1 - Math.pow(1 - p, 3);
+      const val = Math.round(target * eased);
+      el.textContent = val + suffix;
+      if (onUpdate) onUpdate(val);
+      if (p < 1) requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  }
+
+  function renderStats() {
+    animateNumber($('metricSmile'), demoData.smilePercent, '%', 1100, (v) => {
+      $('ringSmile').style.setProperty('--p', v);
+    });
+    animateNumber($('metricEnergy'), demoData.energy, '%', 1100, (v) => {
+      $('ringEnergy').style.setProperty('--p', v);
+    });
+    $('metricStress').textContent = demoData.stressLevel;
+    $('stressLabel').textContent = `压力${demoData.stressLevel === '低' ? '较轻' : demoData.stressLevel === '中' ? '适中' : '偏高'}`;
+    if (REDUCED) {
+      $('ringStress').style.setProperty('--p', stressRing);
+    } else {
+      const start = performance.now();
+      (function tickStress(now) {
+        const p = Math.min((now - start) / 1100, 1);
+        const eased = 1 - Math.pow(1 - p, 3);
+        $('ringStress').style.setProperty('--p', Math.round(stressRing * eased));
+        if (p < 1) requestAnimationFrame(tickStress);
+      })(start);
+    }
+
+    animateNumber($('statSmiles'), demoData.smileCount);
+    animateNumber($('statSamples'), demoData.sampleCount);
+    animateNumber($('statStreak'), demoData.streak, '天');
+    animateNumber($('statFocus'), demoData.focusScore, '分');
+    if ($('vitalsSub')) $('vitalsSub').textContent = `今日采样 ${demoData.sampleCount} 次`;
+  }
+
+  function renderMoodBars() {
+    setTimeout(() => {
+      $('moodFill').style.width = demoData.moodScore + '%';
+      $('energyFill').style.width = demoData.energyScore + '%';
+      const moodWord = demoData.moodScore >= 75 ? '舒展' : demoData.moodScore >= 70 ? '平静' : '略低';
+      $('moodValue').textContent = `${demoData.moodScore}% · ${moodWord}`;
+      $('energyValue').textContent = `${demoData.energyScore}% · ${weekTrend[6] >= 62 ? '充沛' : '平稳'}`;
+    }, REDUCED ? 0 : 350);
+  }
+
+  /* ═══════════════ E. 今日洞察引擎 ═══════════════ */
+  const INSIGHTS = {
+    rain: [
+      { icon: '🌧️', title: '雨日慢一点，专注会更深', text: '窗外的雨声是天然的白噪音。把节奏放慢半拍，挑一件最重要的事，安静地做完它。', chips: ['倒一杯热饮', '听 3 分钟雨声', '收一件「今天想做的」'] },
+      { icon: '☕', title: '湿润的空气里，适合向内看', text: '阴雨天光线偏暗，褪黑素容易提前分泌。开一盏暖灯，给上午的自己一句肯定吧。', chips: ['开一盏暖灯', '远眺 20 秒', '深呼吸 3 次'] }
+    ],
+    snow: [
+      { icon: '❄️', title: '雪落无声，给自己一点慢', text: '低气温会让身体更想蜷缩。先把手心搓暖，再慢慢开始今天的节奏。', chips: ['搓热手心', '热饮暖身', '量力而行'] },
+      { icon: '☃️', title: '清冷的世界，也能有温度', text: '今天适合做一点“小而确定”的事——整理桌面、回一封短消息，都算。', chips: ['整理桌面 3 分钟', '写下 1 件小事', '夸自己一句'] }
+    ],
+    fog: [
+      { icon: '🌫️', title: '雾里看花，先看清脚下', text: '视线不清时，不必急着远望。把注意力放回眼前这一小步，反而更踏实。', chips: ['列 1 件眼前事', '慢慢呼吸', '喝口温水'] }
+    ],
+    storm: [
+      { icon: '⛈️', title: '雷声大时，稳住自己的节奏', text: '外界越喧闹，内心越要有一个安静的角落。戴上耳机，给自己两分钟。', chips: ['戴耳机听轻音乐', '肩颈放松 30 秒', '暂时离开屏幕'] }
+    ],
+    morning: [
+      { icon: '🌅', title: '清晨的节律，决定一天的底色', text: '晨光能帮大脑校准生物钟。哪怕只是在窗边站两分钟，也比刷手机更能唤醒你。', chips: ['先喝一杯温水', '晒 2 分钟晨光', '列出今日三件事'] },
+      { icon: '🐦', title: '慢慢醒来，也来得及', text: '不必一睁眼就进入战斗状态。先伸个懒腰，深呼吸三次，再开始今天的第一件事。', chips: ['伸个懒腰', '深呼吸 3 次', '吃好早餐'] }
+    ],
+    noon: [
+      { icon: '🍱', title: '午间充电，比硬撑更高效', text: '饭后血糖上升会让人犯困，这是正常的生理节律。合眼 10 分钟，下午反而更清醒。', chips: ['饭后走 10 分钟', '闭目养神 8 分钟', '给上午一句肯定'] },
+      { icon: '☀️', title: '正午正好，给上午收个尾', text: '回头看看上午完成了什么，哪怕只推进了一小步，也值得被看见。', chips: ['回看上午 1 件成果', '补水 200ml', '舒展肩颈'] }
+    ],
+    afternoon: [
+      { icon: '☕', title: '午后低谷，用呼吸穿越它', text: '下午的困倦是身体的善意提醒。离开屏幕两分钟，把注意力放回呼吸上。', chips: ['52/17 微休息', '远眺 20 秒', '起来走两步'] },
+      { icon: '🌤️', title: '把大任务切小一点', text: '下午的精力更适合处理“已开工”的事。先做 10 分钟，剩下的交给节奏。', chips: ['先做 10 分钟', '喝口温水', '给自己一个肯定'] }
+    ],
+    evening: [
+      { icon: '🌆', title: '给今天一个温柔的句号', text: '下班不只是离开工位，更是把注意力交还给自己。写下三件完成的事，然后放下。', chips: ['写下 3 件完成的事', '离开屏幕 15 分钟', '给明天留句话'] },
+      { icon: '🌇', title: '晚霞把一天收进温柔里', text: '今天无论完成多少，你都已经尽力。把工作留在门外，让自己属于生活。', chips: ['慢走 10 分钟', '听一首喜欢的歌', '和家人聊两句'] }
+    ],
+    night: [
+      { icon: '🌙', title: '夜色渐深，把节奏调慢', text: '夜里的思绪容易放大。把担心写在纸上，告诉自己：这些留到明天再想也不迟。', chips: ['写下 1 句担心', '调暗屏幕亮度', '喝口温水'] },
+      { icon: '🌟', title: '今天已经很好了', text: '睡前回想一件今天的小确幸，哪怕只是一杯合口味的茶。它会让夜晚更柔软。', chips: ['回想 1 件小确幸', '放松肩膀', '准备入睡'] }
+    ],
+    lateNight: [
+      { icon: '💤', title: '很晚了，把自己交给睡眠', text: '睡眠是最好的修复。所有未完成的事，都在明天等着一个更有精神的你。', chips: ['放下手机', '做 3 轮 4-7-8 呼吸', '调暗屏幕'] },
+      { icon: '🌃', title: '月光很轻，心事也放轻', text: '此刻不需要再解决任何问题。闭上眼睛，感受被子的温度和呼吸的起伏。', chips: ['闭眼 1 分钟', '放松眉心', '晚安'] }
+    ]
+  };
+  let insightIndex = 0;
+  let insightList = [];
+
+  function pickInsightList() {
+    const dp = getDaypart();
+    const wx = weatherState.current;
+    const kind = wx && wx.kind;
+    if (kind && INSIGHTS[kind]) return INSIGHTS[kind];
+    return INSIGHTS[dp] || INSIGHTS.morning;
+  }
+
+  function renderInsight(cycle) {
+    const list = pickInsightList();
+    if (cycle && list.length > 1) {
+      insightList = list;
+      insightIndex = (insightIndex + 1) % list.length;
+    } else {
+      insightList = list;
+      const seedIdx = hashSeed(dateKey(new Date()) + getDaypart() + (weatherState.current ? weatherState.current.kind : 'any'));
+      insightIndex = seedIdx % list.length;
+    }
+    const item = insightList[insightIndex] || insightList[0];
+    if (!item) return;
+
+    const apply = () => {
+      $('insightIcon').textContent = item.icon;
+      $('insightTitle').textContent = item.title;
+      $('insightText').textContent = item.text;
+      const chips = $('insightChips');
+      chips.innerHTML = '';
+      (item.chips || []).forEach(c => {
+        const s = document.createElement('span');
+        s.className = 'insight-chip';
+        s.textContent = c;
+        chips.appendChild(s);
+      });
+      $('insightText').classList.remove('swap');
+    };
+
+    if (cycle && !REDUCED) {
+      $('insightText').classList.add('swap');
+      setTimeout(apply, 180);
+    } else {
+      apply();
+    }
+  }
+
+  /* ═══════════════ F. 心情弧线与 7 日趋势 ═══════════════ */
+  const moodArcTypes = [
+    { icon: '🚀', title: '稳步上升型', desc: '今天的情绪像爬坡一样稳步上升，精力越来越好，适合处理挑战性任务。' },
+    { icon: '🌅', title: '早鸟高峰型', desc: '上午精力最旺盛，创意和效率都在巅峰状态。建议把重要事务安排在上午。' },
+    { icon: '🌊', title: '午后低谷型', desc: '午后能量有所下降，这是正常的生理节律。小憩片刻或走动一下，傍晚会反弹。' },
+    { icon: '📈', title: '傍晚反弹型', desc: '虽然中途有些疲惫，但你展现出了顽强的韧性。傍晚会迎来一波回升。' },
+    { icon: '🎢', title: '过山车型', desc: '今天情绪起伏较大，说明你在认真感受生活。接纳波动，也是一种力量。' },
+    { icon: '🌿', title: '宁静水平型', desc: '今天是平静稳定的一天，情绪如平湖般安宁。这种状态适合深度思考和创意工作。' }
+  ];
+
+  function selectMoodArc() {
+    const dp = getDaypart();
+    if (dp === 'morning') return 1;
+    if (dp === 'noon') return 0;
+    if (dp === 'afternoon') return 2;
+    if (dp === 'evening') return 3;
+    if (dp === 'lateNight') return 5;
+    return 4;
+  }
+
+  function applyMoodArc() {
+    const arc = moodArcTypes[selectMoodArc()];
+    $('arcIcon').textContent = arc.icon;
+    $('arcTitle').textContent = arc.title;
+    $('arcDesc').textContent = arc.desc;
+  }
+
+  function setupCanvas(canvas, w, h, maxDpr) {
+    const dpr = Math.min(window.devicePixelRatio || 1, maxDpr || 2);
+    canvas.width = Math.max(1, Math.round(w * dpr));
+    canvas.height = Math.max(1, Math.round(h * dpr));
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { ctx, w, h };
+  }
+
+  function hsl() {
+    const h = parseInt(getComputedStyle(document.body).getPropertyValue('--accent-hsl'), 10) || 208;
+    return h;
+  }
+
+  function drawArc() {
+    const canvas = $('arcCanvas');
+    if (!canvas) return;
+    const rect = canvas.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const { ctx, w, h } = setupCanvas(canvas, rect.width, rect.height, 2);
+    ctx.clearRect(0, 0, w, h);
+
+    const arcIdx = selectMoodArc();
+    const points = [];
+    const padX = 16;
+    for (let i = 0; i <= 24; i++) {
+      const t = i / 24;
+      const x = padX + t * (w - padX * 2);
+      let wave;
+      switch (arcIdx) {
+        case 0: wave = Math.sin(t * Math.PI) * h * 0.34 * t; break;
+        case 1: wave = Math.sin(t * Math.PI * 1.5) * h * 0.24 * (1 - t * 0.3); break;
+        case 2: wave = -Math.sin(t * Math.PI) * h * 0.2 + Math.sin(t * Math.PI * 3) * h * 0.07; break;
+        case 3: wave = (t - 0.5) * h * 0.36 + Math.sin(t * Math.PI * 2) * h * 0.09; break;
+        case 4: wave = Math.sin(t * Math.PI * 4) * h * 0.18 + Math.sin(t * Math.PI) * h * 0.08; break;
+        default: wave = Math.sin(t * Math.PI * 2) * h * 0.07;
+      }
+      points.push({ x, y: h * 0.54 - wave });
+    }
+
+    const hue = hsl();
+    const grad = ctx.createLinearGradient(0, 0, 0, h);
+    grad.addColorStop(0, `hsla(${hue}, 72%, 72%, 0.26)`);
+    grad.addColorStop(0.55, `hsla(${hue}, 72%, 72%, 0.08)`);
+    grad.addColorStop(1, 'hsla(0, 0%, 0%, 0)');
+
+    ctx.beginPath();
+    ctx.moveTo(points[0].x, h);
+    points.forEach(p => ctx.lineTo(p.x, p.y));
+    ctx.lineTo(points[points.length - 1].x, h);
+    ctx.closePath();
+    ctx.fillStyle = grad;
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.moveTo(points[0].x, points[0].y);
+    for (let i = 1; i < points.length; i++) {
+      const prev = points[i - 1];
+      const curr = points[i];
+      const cpX = (prev.x + curr.x) / 2;
+      ctx.quadraticCurveTo(cpX, prev.y, (prev.x + curr.x) / 2, (prev.y + curr.y) / 2);
+      ctx.quadraticCurveTo(cpX, curr.y, curr.x, curr.y);
+    }
+    ctx.strokeStyle = `hsla(${hue}, 78%, 78%, 0.92)`;
+    ctx.lineWidth = 2;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.stroke();
+
+    points.forEach((p, i) => {
+      if (i % 6 === 0 && i > 0 && i < points.length - 1) {
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 2.4, 0, Math.PI * 2);
+        ctx.fillStyle = `hsla(${hue}, 80%, 84%, 0.65)`;
+        ctx.fill();
+      }
+    });
+    const last = points[points.length - 1];
+    ctx.beginPath();
+    ctx.arc(last.x, last.y, 3.2, 0, Math.PI * 2);
+    ctx.fillStyle = `hsla(${hue}, 85%, 86%, 0.95)`;
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(last.x, last.y, 7, 0, Math.PI * 2);
+    ctx.fillStyle = `hsla(${hue}, 85%, 80%, 0.16)`;
+    ctx.fill();
+  }
+
+  function drawTrend() {
+    const canvas = $('trendCanvas');
+    if (!canvas) return;
+    const rect = canvas.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const { ctx, w, h } = setupCanvas(canvas, rect.width, rect.height, 2);
+    ctx.clearRect(0, 0, w, h);
+
+    const padX = 14, padTop = 12, padBottom = 10;
+    const max = Math.max(...weekTrend) + 4;
+    const min = Math.min(...weekTrend) - 4;
+    const range = max - min || 1;
+    const n = weekTrend.length;
+    const points = weekTrend.map((v, i) => ({
+      x: padX + (i / (n - 1)) * (w - padX * 2),
+      y: padTop + (1 - (v - min) / range) * (h - padTop - padBottom)
+    }));
+
+    const grad = ctx.createLinearGradient(0, 0, 0, h);
+    grad.addColorStop(0, 'hsla(45, 82%, 74%, 0.24)');
+    grad.addColorStop(1, 'hsla(45, 82%, 74%, 0)');
+
+    ctx.beginPath();
+    ctx.moveTo(points[0].x, h - 2);
+    points.forEach(p => ctx.lineTo(p.x, p.y));
+    ctx.lineTo(points[n - 1].x, h - 2);
+    ctx.closePath();
+    ctx.fillStyle = grad;
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.moveTo(points[0].x, points[0].y);
+    for (let i = 1; i < n; i++) {
+      const prev = points[i - 1];
+      const curr = points[i];
+      const cpx = (prev.x + curr.x) / 2;
+      ctx.bezierCurveTo(cpx, prev.y, cpx, curr.y, curr.x, curr.y);
+    }
+    ctx.strokeStyle = 'hsla(45, 88%, 80%, 0.92)';
+    ctx.lineWidth = 2;
+    ctx.lineCap = 'round';
+    ctx.stroke();
+
+    points.forEach((p, i) => {
+      const isLast = i === n - 1;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, isLast ? 3.4 : 2.3, 0, Math.PI * 2);
+      ctx.fillStyle = isLast ? 'hsla(45, 92%, 84%, 1)' : 'hsla(45, 82%, 78%, 0.72)';
+      ctx.fill();
+      if (isLast) {
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 7.5, 0, Math.PI * 2);
+        ctx.fillStyle = 'hsla(45, 88%, 78%, 0.16)';
+        ctx.fill();
+        ctx.font = '600 10px -apple-system, "PingFang SC", sans-serif';
+        ctx.textAlign = 'right';
+        ctx.fillStyle = 'hsla(45, 85%, 84%, 0.9)';
+        ctx.fillText(weekTrend[i] + '%', p.x - 2, Math.max(11, p.y - 8));
+      }
+    });
+  }
+
+  function renderTrendMeta() {
+    const axis = $('trendAxis');
+    if (axis) {
+      axis.innerHTML = '';
+      const days = ['日', '一', '二', '三', '四', '五', '六'];
+      for (let i = 6; i >= 0; i--) {
+        const d = new Date(today.getTime() - i * 86400000);
+        const s = document.createElement('span');
+        s.textContent = i === 0 ? '今天' : '周' + days[d.getDay()];
+        axis.appendChild(s);
+      }
+    }
+    if ($('trendSummary')) {
+      const word = trendDelta > 6 ? '稳步向上' : trendDelta < -6 ? '略有回落' : '保持平稳';
+      const sign = trendDelta > 0 ? '+' : '';
+      $('trendSummary').textContent = `较 7 日前 ${sign}${trendDelta}% · ${word}`;
+    }
+  }
+
+  /* ═══════════════ G. 呼吸引导（4-7-8 · 可交互） ═══════════════ */
+  const breathPhases = [
+    { name: '吸气', sec: 4, from: 0.86, to: 1.12 },
+    { name: '屏息', sec: 7, from: 1.12, to: 1.12 },
+    { name: '呼气', sec: 8, from: 1.12, to: 0.82 }
+  ];
+  const breath = { running: false, phase: 0, timer: null, countdown: null };
+
+  function stopBreath() {
+    breath.running = false;
+    clearTimeout(breath.timer);
+    clearInterval(breath.countdown);
+    breath.timer = null;
+    breath.countdown = null;
+    const card = $('breathCard');
+    if (card) card.classList.remove('running');
+    const circle = $('breathCircle');
+    if (circle) {
+      circle.style.setProperty('--breath-dur', '0.8s');
+      circle.style.transform = 'scale(0.88)';
+    }
+    if ($('breathPhase')) $('breathPhase').textContent = '呼吸';
+    if ($('breathState')) $('breathState').textContent = '轻触开始';
+    if ($('breathProgress')) $('breathProgress').style.width = '0%';
+    if ($('breathHint')) $('breathHint').textContent = '跟随圆环的缩放，让呼吸慢下来';
+  }
+
+  function runBreathPhase() {
+    if (!breath.running) return;
+    const phase = breathPhases[breath.phase];
+    const circle = $('breathCircle');
+    const card = $('breathCard');
+
+    if ($('breathHint')) {
+      $('breathHint').textContent = breath.phase === 0 ? '用鼻子缓缓吸气，让腹部鼓起'
+        : breath.phase === 1 ? '轻轻屏住，保持放松'
+        : '用嘴慢慢呼出，把肩膀放下';
+    }
+    circle.style.setProperty('--breath-dur', (REDUCED ? 0.01 : phase.sec) + 's');
+    circle.style.transform = `scale(${phase.to})`;
+    card.classList.add('running');
+
+    const endAt = Date.now() + phase.sec * 1000;
+    const updateLabel = () => {
+      const remain = Math.max(1, Math.ceil((endAt - Date.now()) / 1000));
+      $('breathPhase').textContent = `${phase.name} ${remain}`;
+      const elapsed = phase.sec * 1000 - Math.max(0, endAt - Date.now());
+      $('breathProgress').style.width = Math.min(100, (elapsed / (phase.sec * 1000)) * 100) + '%';
+      $('breathState').textContent = `进行中 · 第 ${Math.floor(breath.loopCount || 0) + 1} 轮`;
+    };
+    updateLabel();
+    clearInterval(breath.countdown);
+    breath.countdown = setInterval(updateLabel, 200);
+
+    clearTimeout(breath.timer);
+    breath.timer = setTimeout(() => {
+      clearInterval(breath.countdown);
+      breath.phase = (breath.phase + 1) % breathPhases.length;
+      if (breath.phase === 0) breath.loopCount = (breath.loopCount || 0) + 1;
+      runBreathPhase();
+    }, phase.sec * 1000);
+  }
+
+  function startBreath() {
+    breath.running = true;
+    breath.phase = 0;
+    breath.loopCount = 0;
+    runBreathPhase();
+  }
+
+  function toggleBreath() {
+    if (breath.running) stopBreath();
+    else startBreath();
+  }
+
+  function initBreath() {
+    const card = $('breathCard');
+    if (!card) return;
+    card.addEventListener('click', toggleBreath);
+    card.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        toggleBreath();
+      }
+    });
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden && breath.running) stopBreath();
+    });
+  }
+
+  /* ═══════════════ H. 每日智慧轮播 ═══════════════ */
+  const dailyWisdom = [
+    { title: '正念呼吸', content: '每天花 3 分钟专注于呼吸，能显著降低皮质醇水平。试着感受气息在鼻腔的流动，让思绪随呼吸沉淀。' },
+    { title: '微休息法则', content: '遵循 52/17 法则：每 52 分钟专注工作后，休息 17 分钟。短暂离开屏幕，看看窗外，让眼睛和大脑都得到恢复。' },
+    { title: '微笑的力量', content: '即使是一个“假装”的微笑，也能触发大脑释放内啡肽。微笑不仅影响他人，更在自己体内播下快乐的种子。' },
+    { title: '情绪粒度', content: '学会精确命名自己的情绪（从“还不错”到“感激、欣慰、满足”），高情绪粒度的人拥有更好的心理韧性。' },
+    { title: '光照节律', content: '早晨接触自然光 15-30 分钟，能帮助调节昼夜节律，提高夜间睡眠质量。哪怕只是站在窗前晒晒太阳也好。' },
+    { title: '三件好事练习', content: '每天睡前回想三件进展顺利的事，坚持一周可显著提升幸福感。事无大小，一杯好茶、一次微笑都值得记录。' },
+    { title: '数字安息日', content: '每周留出半天远离屏幕，让大脑深度休息。阅读纸质书、户外散步、面对面交谈，都是很好的替代活动。' },
+    { title: '身体扫描', content: '花 2 分钟从头到脚扫描身体各部位，觉察紧张区域并主动放松。身体与心理的联结比你想象的更紧密。' },
+    { title: '心流状态', content: '当挑战与技能匹配时，人会进入心流状态——全神贯注、时间感消失。找到你的甜蜜区，既不太简单也不太困难。' },
+    { title: '情绪接纳', content: '所有情绪都是信使。焦虑提醒你在乎，悲伤说明你曾深爱，愤怒告诉你边界被侵犯。聆听而非压抑。' },
+    { title: '自然疗愈', content: '研究发现，每周在大自然中度过 120 分钟即可显著提升幸福感。哪怕只是看看窗外的树，也能降低皮质醇。' }
+  ];
+  let currentTip = 0;
+  const TIP_ROTATE_MS = 9000;
+
+  function initTips() {
+    const dotsEl = $('tipsDots');
+    if (!dotsEl) return;
+    const total = Math.min(dailyWisdom.length, 5);
+    for (let i = 0; i < total; i++) {
+      const btn = document.createElement('button');
+      btn.className = 'tips-dot' + (i === 0 ? ' active' : '');
+      btn.type = 'button';
+      btn.setAttribute('role', 'tab');
+      btn.setAttribute('aria-label', `第 ${i + 1} 条`);
+      btn.dataset.idx = i;
+      const inner = document.createElement('i');
+      btn.appendChild(inner);
+      btn.addEventListener('click', () => showTip(i, true));
+      dotsEl.appendChild(btn);
+    }
+    showTip(0, false);
+    setInterval(() => {
+      if (!document.hidden) showTip((currentTip + 1) % total, false);
+    }, TIP_ROTATE_MS);
+  }
+
+  function showTip(idx, manual) {
+    const tip = dailyWisdom[idx];
+    if (!tip) return;
+    const el = $('tipsContent');
+    const apply = () => {
+      el.innerHTML = `<strong>「${tip.title}」</strong>　${tip.content}`;
+      el.classList.remove('swap');
+    };
+    if (REDUCED || manual === undefined) {
+      apply();
+    } else {
+      el.classList.add('swap');
+      setTimeout(apply, 200);
+    }
+    const dots = $('tipsDots').querySelectorAll('.tips-dot');
+    dots.forEach((d, i) => {
+      d.classList.toggle('active', i === idx);
+      d.setAttribute('aria-selected', i === idx ? 'true' : 'false');
+    });
+    currentTip = idx;
+  }
+
+  /* ═══════════════ I. 自我对话 ═══════════════ */
+  const selfDialogues = {
+    night: [
+      { text: '夜深了，白天的忙碌已经过去。无论今天如何，你值得一夜好眠。', affirm: '明天又是崭新的一天 🌙' },
+      { text: '星空下，每个人都是渺小的存在。放下今天的烦恼，让它们随风而去。', affirm: '一切都会过去的 🌟' }
+    ],
+    morning: [
+      { text: '新的一天开始了。带着对美好的期待，微笑着迎接每一个可能。', affirm: '我值得拥有美好的一天 ☀️' },
+      { text: '清晨是一天中最纯净的时刻。感恩此刻的宁静，允许自己从容地开始。', affirm: '今天我会尽力而为 💪' }
+    ],
+    noon: [
+      { text: '午间时光，你已经完成了上午的工作。给自己一份肯定，无论成果大或小。', affirm: '我在进步，这就够了 🌿' },
+      { text: '正午的阳光温暖而明亮，就像你此刻的能量。继续保持节奏，不急不躁。', affirm: '平衡中蕴含着力量 ⚖️' }
+    ],
+    afternoon: [
+      { text: '下午的道路或许有些疲惫，但你还在坚持。这份坚持本身就很了不起。', affirm: '我为自己感到骄傲 🌅' },
+      { text: '午后低谷是身体的善意提醒。放慢脚步，喝口水，深呼吸，傍晚会更好。', affirm: '我的节奏由我掌控 🎯' }
+    ],
+    evening: [
+      { text: '终于到了放下工作的时刻。无论今天过得如何，你愿意观察自己，这本身就是一种勇气。', affirm: '我接纳此刻的自己 🌈' },
+      { text: '下班了。把工作留在门外，让自己全然地属于生活、属于家人、属于自己。', affirm: '生活不仅仅是工作 🏠' }
+    ],
+    lateNight: [
+      { text: '夜深了，还在坚持的你辛苦了。放下手机，给自己一个温暖的拥抱。', affirm: '我值得好好休息 💫' },
+      { text: '所有担忧都可以留到明天。此刻，你只需要安静地，安然地，入睡。', affirm: '好梦会来的 🌙' }
+    ]
+  };
+  let selfIdx = 0;
+  function setSelfDialogue(advance) {
+    const list = selfDialogues[getDaypart()] || selfDialogues.night;
+    if (advance) selfIdx = (selfIdx + 1) % list.length;
+    else selfIdx = hashSeed(dateKey(new Date())) % list.length;
+    const d = list[selfIdx];
+    const textEl = $('selfText');
+    const affEl = $('selfAffirm');
+    if (!textEl || !affEl) return;
+    if (advance && !REDUCED) {
+      textEl.style.opacity = '0';
+      affEl.style.opacity = '0';
+      setTimeout(() => {
+        textEl.textContent = d.text;
+        affEl.textContent = d.affirm;
+        textEl.style.opacity = '1';
+        affEl.style.opacity = '1';
+      }, 180);
+    } else {
+      textEl.textContent = d.text;
+      affEl.textContent = d.affirm;
+    }
+  }
+
+  /* ═══════════════ J. 背景微尘（低功耗 · 30fps） ═══════════════ */
+  function initParticles() {
+    const canvas = $('particlesCanvas');
+    if (!canvas || REDUCED) return;
+    const ctx = canvas.getContext('2d');
+    let w = 0, h = 0, dpr = 1;
+    let parts = [];
+    let last = 0;
+
+    function resize() {
+      dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      w = window.innerWidth;
+      h = window.innerHeight;
+      canvas.width = Math.max(1, Math.round(w * dpr));
+      canvas.height = Math.max(1, Math.round(h * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      parts = [];
+      const count = w < 600 ? 16 : 26;
+      for (let i = 0; i < count; i++) {
+        parts.push({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          r: 0.5 + Math.random() * 1.3,
+          speed: 0.04 + Math.random() * 0.14,
+          alpha: 0.10 + Math.random() * 0.28,
+          phase: Math.random() * Math.PI * 2,
+          drift: 6 + Math.random() * 14,
+          warm: Math.random() > 0.72
+        });
+      }
+    }
+
+    function frame(ts) {
+      requestAnimationFrame(frame);
+      if (ts - last < 33) return;
+      last = ts;
+      ctx.clearRect(0, 0, w, h);
+      const t = ts * 0.001;
+      const hue = hsl();
+      parts.forEach(p => {
+        const y = (p.y - t * p.speed * 6) % h;
+        const yy = y < 0 ? y + h : y;
+        const xx = p.x + Math.sin(t * p.speed + p.phase) * p.drift;
+        const a = p.alpha * (0.55 + 0.45 * Math.sin(t * 0.6 + p.phase));
+        ctx.beginPath();
+        ctx.arc(xx, yy, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = p.warm ? `hsla(45, 70%, 82%, ${a.toFixed(3)})` : `hsla(${hue}, 60%, 84%, ${a.toFixed(3)})`;
+        ctx.fill();
+      });
+    }
+
+    resize();
+    window.addEventListener('resize', resize);
+    requestAnimationFrame(frame);
+  }
+
+  /* ═══════════════ K. 桌面预览：视差倾斜 + 卡片顶光 ═══════════════ */
+  function initDesktopPreview() {
+    if (REDUCED) return;
+    const isDesktop = window.matchMedia('(min-width: 960px)').matches;
+    if (!isDesktop) return;
+
+    const shell = $('deviceShell');
+    let raf = null;
+    let tx = 0, ty = 0, cx = 0, cy = 0;
+
+    document.addEventListener('mousemove', (e) => {
+      const nx = (e.clientX / window.innerWidth - 0.5) * 2;
+      const ny = (e.clientY / window.innerHeight - 0.5) * 2;
+      tx = nx * 3.2;
+      ty = -ny * 2.4;
+      if (!raf) {
+        raf = requestAnimationFrame(function step() {
+          cx += (tx - cx) * 0.08;
+          cy += (ty - cy) * 0.08;
+          if (shell) {
+            shell.style.setProperty('--tilt-x', cx.toFixed(2) + 'deg');
+            shell.style.setProperty('--tilt-y', cy.toFixed(2) + 'deg');
+          }
+          if (Math.abs(tx - cx) < 0.02 && Math.abs(ty - cy) < 0.02) {
+            raf = null;
+            return;
+          }
+          raf = requestAnimationFrame(step);
+        });
+      }
+    });
+    document.addEventListener('mouseleave', () => {
+      tx = 0; ty = 0;
+    });
+
+    /* 卡片指针跟光 */
+    document.querySelectorAll('.glass-card').forEach(card => {
+      card.addEventListener('pointermove', (e) => {
+        const r = card.getBoundingClientRect();
+        card.style.setProperty('--mx', ((e.clientX - r.left) / r.width * 100).toFixed(1) + '%');
+        card.style.setProperty('--my', ((e.clientY - r.top) / r.height * 100).toFixed(1) + '%');
+      });
+    });
+  }
+
+  /* ═══════════════ L. OLED 防烧屏微漂移 ═══════════════ */
+  function burnInProtect() {
+    const container = $('appContainer');
+    if (!container) return;
+    const x = (Math.random() * 2.4 - 1.2).toFixed(1);
+    const y = (Math.random() * 1.6 - 0.8).toFixed(1);
+    container.style.setProperty('--wander-x', x + 'px');
+    container.style.setProperty('--wander-y', y + 'px');
+  }
+
+  /* ═══════════════ M. 入场揭示 ═══════════════ */
+  function initReveal() {
+    const els = document.querySelectorAll('.reveal');
+    if (REDUCED || !('IntersectionObserver' in window)) {
+      els.forEach(el => el.classList.add('in'));
+      return;
+    }
+    /* 桌面端在真机滚动容器内揭示；移动端相对视口揭示 */
+    const isDesktop = window.matchMedia('(min-width: 960px)').matches;
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(en => {
+        if (en.isIntersecting) {
+          en.target.classList.add('in');
+          io.unobserve(en.target);
+        }
+      });
+    }, { threshold: 0.08, root: isDesktop ? ($('appContainer') || null) : null });
+    els.forEach(el => io.observe(el));
+    /* 首屏兜底：避免 root 判定延迟 */
+    setTimeout(() => els.forEach((el, i) => { if (i < 3) el.classList.add('in'); }), 60);
+  }
+
+  /* ═══════════════ N. 启动 ═══════════════ */
+  function boot() {
+    applyDaypartClass();
+    updateClock();
+    updateGreeting();
+    setInterval(() => {
+      updateClock();
+    }, 10000);
+    setInterval(applyDaypartClass, 60000);
+
+    renderStats();
+    renderMoodBars();
+    applyMoodArc();
+    renderTrendMeta();
+    renderInsight(false);
+    initTips();
+    setSelfDialogue(false);
+    initBreath();
+
+    const selfBtn = $('selfRefresh');
+    if (selfBtn) selfBtn.addEventListener('click', () => setSelfDialogue(true));
+
+    const insightBtn = $('insightNext');
+    if (insightBtn) {
+      insightBtn.addEventListener('click', () => {
+        insightBtn.classList.remove('spin');
+        void insightBtn.offsetWidth;
+        insightBtn.classList.add('spin');
+        renderInsight(true);
+      });
+    }
+
+    /* 天气：先用缓存秒开，再异步刷新 */
+    const cached = loadWeatherCache();
+    if (cached) {
+      Object.assign(weatherState, cached);
+      renderWeather();
+      updateStageMeta();
+    }
+    fetchWeather(false);
+    setInterval(() => { if (!document.hidden) fetchWeather(true); }, 600000);
+
+    initParticles();
+    initDesktopPreview();
+    initReveal();
+    burnInProtect();
+    setInterval(burnInProtect, 120000);
+
+    /* 画布：首帧 + 尺寸变化重绘 */
+    setTimeout(() => { drawArc(); drawTrend(); }, 120);
+    window.addEventListener('resize', () => {
+      clearTimeout(window.__stResize);
+      window.__stResize = setTimeout(() => { drawArc(); drawTrend(); }, 160);
+    });
+
+    /* Service Worker */
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js', { scope: './', updateViaCache: 'none' }).catch(() => {});
+    }
+
+    console.log('%cSmileTracker v16.0 「Still Orbit · 静轨」', 'color:oklch(78% 0.085 230);font-size:16px;font-weight:300;');
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot);
+  } else {
+    boot();
+  }
+})();
+</script>
+</body>
+</html>
