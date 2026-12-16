@@ -9,22 +9,23 @@
       <stop offset="0%" stop-color="#FFE08A"/>
       <stop offset="100%" stop-color="#A8E6B8"/>
     </linearGradient>
-    <linearGradient id="orbit" x1="0%" y1="0%" x2="100%" y2="100%">
+    <linearGradient id="tide" x1="0%" y1="0%" x2="100%" y2="0%">
       <stop offset="0%" stop-color="#9AC4F7" stop-opacity="0.0"/>
-      <stop offset="40%" stop-color="#9AC4F7" stop-opacity="0.55"/>
-      <stop offset="100%" stop-color="#FFE08A" stop-opacity="0.35"/>
+      <stop offset="45%" stop-color="#9AC4F7" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#F0B8C8" stop-opacity="0.35"/>
     </linearGradient>
   </defs>
   <rect width="512" height="512" rx="128" fill="#030308"/>
   <circle cx="256" cy="256" r="200" fill="url(#glow)"/>
-  <!-- v16 静轨：一条缓慢运行的轨道 -->
-  <ellipse cx="256" cy="256" rx="196" ry="86" fill="none" stroke="url(#orbit)" stroke-width="3" transform="rotate(-24 256 256)"/>
-  <circle cx="404" cy="168" r="7" fill="#FFE08A" fill-opacity="0.8"/>
-  <circle cx="256" cy="256" r="140" fill="none" stroke="#FFE08A" stroke-opacity="0.28" stroke-width="2"/>
-  <path d="M 150 270 Q 256 370 362 270" fill="none" stroke="url(#smile)" stroke-width="12" stroke-linecap="round"/>
-  <circle cx="200" cy="210" r="10" fill="#9AC4F7" fill-opacity="0.8"/>
-  <circle cx="312" cy="210" r="10" fill="#9AC4F7" fill-opacity="0.8"/>
-  <circle cx="256" cy="130" r="4" fill="#FFE08A" fill-opacity="0.6"/>
-  <circle cx="340" cy="160" r="3" fill="#A8E6B8" fill-opacity="0.5"/>
-  <circle cx="172" cy="160" r="3" fill="#F0B8C8" fill-opacity="0.5"/>
+  <!-- v17 柔汐：三层潮汐波纹 -->
+  <path d="M 74 344 Q 150 310 226 344 T 378 344 T 446 328" fill="none" stroke="url(#tide)" stroke-width="5" stroke-linecap="round" opacity="0.75"/>
+  <path d="M 56 380 Q 140 342 224 380 T 392 380 T 460 364" fill="none" stroke="url(#tide)" stroke-width="4" stroke-linecap="round" opacity="0.45"/>
+  <path d="M 96 308 Q 162 280 228 308 T 360 308 T 420 296" fill="none" stroke="url(#tide)" stroke-width="3" stroke-linecap="round" opacity="0.35"/>
+  <circle cx="256" cy="238" r="136" fill="none" stroke="#FFE08A" stroke-opacity="0.24" stroke-width="2"/>
+  <path d="M 158 246 Q 256 344 354 246" fill="none" stroke="url(#smile)" stroke-width="12" stroke-linecap="round"/>
+  <circle cx="204" cy="194" r="10" fill="#9AC4F7" fill-opacity="0.8"/>
+  <circle cx="308" cy="194" r="10" fill="#9AC4F7" fill-opacity="0.8"/>
+  <circle cx="256" cy="116" r="4" fill="#FFE08A" fill-opacity="0.6"/>
+  <circle cx="338" cy="148" r="3" fill="#A8E6B8" fill-opacity="0.5"/>
+  <circle cx="174" cy="148" r="3" fill="#F0B8C8" fill-opacity="0.5"/>
 </svg>

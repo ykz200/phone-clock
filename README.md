@@ -1,152 +1,73 @@
 # 活 · Clock
 
-> Pixel 3a 桌面摆件时钟 · Fluid Vision · 流曜
+> Pixel 3a 桌面摆件时钟 · v20.0 Lumen 浮光 · 单文件零依赖 PWA
 
-基于 Pixel 3a 设备二次利用的桌面摆件时钟 PWA 应用。单文件交付，无框架无依赖。
+基于 Pixel 3a 设备二次利用的桌面摆件时钟。面向 393 × 807 CSS px（1080×2220 @2.75×）竖屏与 807×393 横屏摆件，桌面打开（≥900px）自动切换为 Pixel 3a 真机预览。
 
-## v19.1 打磨与修复（Fluid Vision）
+## v20.0 "Lumen / 浮光" 特性
 
-- **视差单位修复**：新增归一化变量 `--parallax-nx/ny`，修复设备倾斜 `rotateX(px*deg)` 与液态折射层位置计算的非法 CSS 计算
-- **移动端陀螺仪生效**：修复 `initParallax()` 在非桌面提前 return 导致手机端视差从未初始化的问题；改为事件驱动缓动，静止后自动停止 rAF 更省电
-- **清理死代码**：移除从未被绘制的 `horizonCanvas` / `coronaCanvas` / `weatherParticles` 三块残留 canvas 及其样式，Canvas 层从 11 → 9，降低 GPU 内存占用
-- **天气粒子兼容性**：Canvas 绘制改用 `rgba()`（兼容旧 Chromium 不支持 oklch），晴天/息屏/省电/AOD 时降频休眠，不再空转 rAF
-- **环境变量不再互相覆盖**：昼夜节律与天气反射合成（`deskReflectBase × weatherReflectFactor`）；光环传感器工作时不再被分钟级定时器覆盖亮度
-- **深夜静流**：quiet-hours 下天气粒子降至 35% 微光、闪电静默
-- **无障碍**：所有设置开关补充 `aria-label`；页面标题同步版本号
-
-## v19.0 "Fluid Vision / 流曜" 新特性
-
-- **Liquid Glass 15.0**：新增液态折射层(`.glass-fluid`)和色散层(`.glass-ca`)，悬停时展现流体光线扰动效果；backdrop saturate 提升至 1.15
-- **天气响应粒子系统**：Canvas 粒子 overlay 根据 WMO 天气码实时切换 — 晴天/多云/雾/雨/雪/阵雨/暴风雨七种模式；暴风雨自带闪电闪烁效果
-- **层次视差系统**：桌面模式下鼠标移动驱动三层视差（NEAR/MID/FAR）；移动端陀螺仪驱动；设备主体 rotateX/Y 跟随倾斜
-- **OLED Care 6.0**：深夜振幅自动降至 40%（Amplitude-aware wander）；Dusk/Dawn 微静模式（21-23/5-6:50）新增玻璃色散效果
-- **桌面环境反射**：桌面模式反射层 opacity 根据天气动态联动（晴天0.6/多云0.4/雨雾0.7）；新增 --desk-reflect-opacity 变量
-- **季节色系 v19**：春夏秋冬全部重新校准；新增场景饱和度映射
-- **环境光谱 v19**：env-fog 0.12→0.13、env-nebula 0.36→0.38、env-aurora 0.20→0.22 — 更 vivid 的色彩氛围
-- **AOD 深度优化**：quiet-hours 模式下新增 horizon-corona-pulse 三层全部隐藏
-- **Info Strip 天气联动**：天气卡片反射强度随天气自然变化
-
-## v18.0 "Ambient Life / 寰·息" 特性（继承）
-
-- **Liquid Glass 14.0**：边缘光晕层 `.glass-rim`、backdrop blur 28px
-- **OLED Care 5.0**：像素漂移优化、深夜振幅自动降低
-- **地平线辉光系统**：日照驱动 `--horizon-glow-intensity`
-- **环境节律**：降低背景层 opacity、更静谧的画面
-- **Quiet Hours 23:00-05:00**：breath-speed 提升、辉光归零
-
-## v17.0 "Liminal Glow / 阈·光" 特性（继承）
-
-- **Soul Clock 灵魂时钟**：第5种时钟面 — 12 时辰 × 12 种花卉
-- **情绪脉冲引擎**：`--bloom-level` / `--soul-humidity` / `--soul-warmth` 三变量
-- **植被场系统**：floralCanvas + mossCanvas + pollenCanvas 三层生态
-- **四重李萨如 OLED 保护**
-- **天气驱动边缘光晕**：晴天 rim 0.35、雨雾 0.12-0.22
+- **单 Canvas 环境引擎**：星云光团 / 极光光带 / 沙纹涟漪 / 浮尘 / 雨雪雾云与闪电全部合并进 1 个 Canvas、1 个循环（Canvas 9 → 1），30fps 上限，夜间自动降至 15fps，AOD / 省电 / 息屏时休眠
+- **轻量液态玻璃**：去除昂贵的旋转 conic 渐变，只保留柔和顶光与细边框；卡片结构更扁平，文字对比度上调（`--text-2 74% / --text-3 62%`）
+- **专属 393×807 竖屏布局**：状态栏 → 时钟舞台 → 日期行 → 纸条 → 天气卡 → 倒计时/AQI 双卡 → 消息中心 → 底部信息条；横屏（807×393）自动切换为左钟右卡的网格摆件布局
+- **5 种钟面**：数字 / 指针 / 文字（十二时辰）/ 翻页 / 灵魂（时辰花卉），支持左右滑动、键盘 ← → 与桌面 HUD 切换，并记住上次选择
+- **昼夜主色**：`ACCENT_STOPS` 24 小时插值 `--accent-rgb`，季节 class（春/夏/秋/冬）、时段 class（dawn/morning/afternoon/evening/night + quiet-hours / dusk-dawn）
+- **智能天气**：Open-Meteo 实时天气 + 逐时降水概率 + 空气质量（US AQI），定位失败自动回退青岛；天气驱动背景情绪色温、粒子类型与「智能一句话」建议
+- **智能纸条**：`{worked} {countdown} {weather} {temp} {desc} {aqi} {toFriday} {toWeekend} {sunrise} {sunset} {solar_term}` 与 `#quote #affirmation #smart #greeting #weather_tip`，按设定间隔轮换
+- **信息组件**：日期 + 节气倒计时、下班倒计时环、AQI 环、日出/日落/月相、东京世界时钟（可选）、消息中心
+- **消息投递**：`?msg=内容&title=标题` / `BroadcastChannel('pixel3a-clock')` / `pushInboxMessage()` / 系统通知
+- **资讯订阅**：RSS / Atom 定时抓取（CORS 代理自动回退），结果投递到消息中心
+- **桌面小水母「泡」**：随天气 / 时段切换情绪（sunny / rain / snow / fog / storm / sleepy），点击互动说话
+- **桌面真机预览（≥900px）**：Pixel 3a "Just Black" 机身 + 打孔 + 屏幕反光 + 实体按键 + 鼠标视差微倾 + 左侧舞台说明（≥1180px）+ 底部 HUD（竖屏/横屏 · 5 钟面切换）
+- **OLED Care**：像素漂移（全屏缓动 ±1.1px）、AOD 微亮、深夜降亮降频、电量 <15% 自动省电（关 Canvas / 玻璃模糊）
+- **无障碍与舒适**：`prefers-reduced-motion` 全局降级、图标按钮 aria-label、开关 role=switch + aria-checked、设置面板底部抽屉（横屏双列）
+- **离线可用**：Service Worker `clock-v20-lumen`，同源资源网络优先 + `no-cache`（刷新即最新，断网回退缓存）
 
 ## 时钟模式
 
-1. **数字钟面** — `numeric` — 超大数字 HH:MM:SS 显示
-2. **指针钟面** — `analog` — SVG 绘制的模拟时钟
-3. **文字钟面** — `word` — 十二时辰 + 时段描述
-4. **Flip 翻页钟面** — `flip` — 仿真翻页动画
-5. **Soul 灵魂钟面** — `soul` — 十二时辰花卉变换
+| # | 钟面 | id | 说明 |
+|---|------|----|------|
+| 0 | 数字 | `faceNumeric` | HH:MM + 秒 + 问候语 |
+| 1 | 指针 | `faceAnalog` | SVG 指针钟（60 刻度 + 12 数字） |
+| 2 | 文字 | `faceWord` | 十二时辰 + 时段描述 + 分钟进度条 |
+| 3 | 翻页 | `faceFlip` | 仿真翻页动画 |
+| 4 | 灵魂 | `faceSoul` | 十二时辰 × 时段花卉 |
 
-## 消息投递
+## 设置项
 
-```
-?msg=内容&title=标题        # URL 投递
-BroadcastChannel('pixel3a-clock')
-localStorage.pixel3a-clock-inbox-v2
-pushInboxMessage(title, body, opts)
-```
-
-## 资讯订阅
-
-设置 → 资讯订阅 可增删 RSS / Atom 源、改刷新时间、填代理前缀。支持 CORS 代理自动回退链（3 个代理）。
-
-## 纸条变量
-
-| 变量 | 含义 |
-|------|------|
-| `{worked}` | 已工作时间（从 8:30 起） |
-| `{countdown}` | 距下班倒计时 |
-| `{weather}` | 天气图标 |
-| `{temp}` | 温度 |
-| `{toFriday}` | 距周五天数 |
-| `{sunrise}` | 日出时间 |
-| `{sunset}` | 日落时间 |
-| `{solar_term}` | 临近的二十四节气 |
-| `#quote` | 随机语录 |
-| `#affirmation` | 随机自我肯定 |
-
-## Canvas 背景系统（9 层 Canvas + 氛围层）
-
-| 层级 | ID | 描述 |
-|------|-----|------|
-| 沙纹 | `sandRippleCanvas` | 同心圆波动 |
-| 流动光 | `flowLightCanvas` | 光带粒子漂移 |
-| 光合植被 | `floralCanvas` | 飘动花瓣粒子 |
-| 苔藓光场 | `mossCanvas` | 呼吸渐变色斑 |
-| 花粉飘散 | `pollenCanvas` | 超细飘散粒子 |
-| 星云 / 极光 / 神经极光 | `nebulaCanvas` / `auroraCanvas` / `neuralAuroraCanvas` | 极光 3 层 |
-| 天气粒子 | `weatherCanvas` | **v19: 雨/雪/雾/暴风雨** |
-| 情绪色温 | `#bgMood` | 天气情绪色温 overlay |
-| 闪电闪烁 | `#stormFlash` | **v19: 暴风雨闪电 overlay** |
-
-## CSS 变量系统（v19 新增/调整）
-
-| 变量 | 说明 |
-|------|------|
-| `--glass-fluid` | 液态折射光晕颜色 |
-| `--glass-ca-strength` | 色散强度（时间驱动） |
-| `--parallax-x / --parallax-y` | 视差位移 px（鼠标/陀螺仪驱动） |
-| `--parallax-nx / --parallax-ny` | **v19.1: 归一化视差 (-1..1)，供 rotate / 渐变位置使用** |
-| `--weather-intensity` | 天气粒子整体 opacity |
-| `--weather-rain-speed` | 雨滴速度倍率 |
-| `--weather-snow-density` | 雪密度 |
-| `--weather-leaf-count` | 落叶数量 |
-| `--weather-lightning` | 闪电强度（暴风雨） |
-| `--desk-reflect-opacity` | 桌面反射强度 |
-| `--env-luminance` | 环境光亮度因子 |
-| `--shadow-float` | 第五层浮动阴影 |
-
-## 技术栈
-
-- 纯 HTML + CSS + JavaScript 单文件（零依赖）
-- Service Worker v19 离线缓存
-- PWA 可安装（fullscreen 模式）
-- OKLCH 广色域感知色彩空间
-- 语义化 HTML + ARIA 无障碍支持
-- BroadcastChannel 跨标签页通信
+- 时间与纸条：下班时间、纸条间隔、纸条内容（支持变量与 `#` 短语）
+- 界面元素：显示秒数 / 天气卡片 / 世界时钟 / 桌面小水母 / 消息中心 / 整点报时
+- 环境与护屏：氛围强度（静谧 / 平衡 / 流光）、AOD 微亮、禅模式、像素漂移
+- 摆件朝向：自动 / 竖屏 / 横屏摆件（桌面预览中直接切换机身方向）
+- 通知：系统通知开关与授权
+- 资讯订阅：定时抓取、订阅源管理、CORS 代理前缀
 
 ## 文件结构
 
 ```
-├── index.html              # 主文件（含所有 HTML/CSS/JS，v19 ~4400 行）
-├── sw.js                   # Service Worker v19
-├── manifest.webmanifest    # PWA 清单 v19
-├── icon.svg                # 自适应 SVG 图标 v19
+pixel3a-clock/
+├── index.html              # 主文件（HTML + CSS + JS 单文件，v20）
+├── sw.js                   # Service Worker · clock-v20-lumen
+├── manifest.webmanifest    # PWA 清单 v20
+├── icon.svg                # 自适应 SVG 图标（浮光表盘）
 └── README.md               # 本文档
 ```
 
-## Pixel 3a 适配
+## 技术要点
 
-- 打孔屏安全区（竖屏 34px 顶部 padding；横屏摆件归零并改为左右 20px 侧安全区）
-- OLED 纯黑背景 (#000) + 像素漂移保护（5重李萨如 ±1.1px 总振幅，深夜自动 amplitude 0.4x）
-- SDM670 SoC 友好的自适应帧率（DPR 限制 ≤2.5）
-- 环境光自适应亮度调节（42%-106%，平滑过渡）
-- 电池 <15% 自动省电模式（关闭所有 canvas）
-- 生物节律：夜间动画降速 55%、深夜振幅降至 40%
-- 地图使用 Open-Meteo（无需 API key）
-- 天气 + AQI 均走 Open-Meteo 双 API
+- 纯 HTML + CSS + JavaScript，零依赖、零构建
+- CSS 容器查询（`container-type: size`）+ `cqh` 单位驱动横竖屏自适应
+- OKLCH / 插值 RGB 双轨色彩系统；`--parallax-nx/ny` 归一化视差驱动机身 3D 倾斜与背景层次
+- Service Worker 离线缓存（网络优先 + no-cache 校验）
+- BroadcastChannel 跨标签页通信、Notification API、AmbientLightSensor（可用时）、Battery API
+- 地图与天气：Open-Meteo（无需 Key）；逆地理编码：BigDataCloud
 
-## v19 深度检测（tools/deep_check.py）
+## 深度检测（tools/deep_check.py v3）
 
-- [x] CSS 大括号平衡：**517/517**；CSS 选择器 474 · 变量 123 · keyframes 34
-- [x] CSS 变量引用全部有定义或默认值兜底
-- [x] JS 语法检查 (node --check)：**1706 行零错误**
-- [x] DOM ID 引用一致性：**129 个 ID / 0 重复 / 0 个 JS 引用缺失**
-- [x] 标签闭合：html/head/body/style/script 全部 1:1 闭合
-- [x] Canvas 元素（9 个）全部有 JS 初始化引用
-- [x] SW 缓存名 `clock-v19-fluid-vision` · ASSETS 文件齐全 · Manifest 图标齐全
-- [x] 版本一致性：title / sw.js / manifest / icon / README 全部 v19
-- [x] 无非 https 外部请求 · 图标按钮全部带 aria-label · 支持 reduced-motion
+- [x] CSS 括号 / 变量引用 / keyframes 引用全部一致
+- [x] JS 语法（node --check）零错误、函数无重名
+- [x] DOM id：无重复 / JS 引用全部存在
+- [x] 标签闭合（div/section/aside/button/svg/canvas…）
+- [x] Canvas 均有 JS 引用
+- [x] SW 缓存名 `clock-v20-lumen` · ASSETS 齐全 · Manifest 版本 / 图标一致
+- [x] 无非 https 外部请求 · 无内联事件 · 无 eval
+- [x] 图标按钮 aria-label · 开关 aria-checked · 支持 reduced-motion

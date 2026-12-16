@@ -6,18 +6,18 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="SmileTracker v16">
-<meta name="application-name" content="SmileTracker v16">
-<meta name="description" content="SmileTracker v16.0 Still Orbit 静轨 — 打工人情绪仪表盘 · 情境感知 · 空间深度 · Liquid Glass 15 · OLED 友好">
+<meta name="apple-mobile-web-app-title" content="SmileTracker v17">
+<meta name="application-name" content="SmileTracker v17">
+<meta name="description" content="SmileTracker v17.0 Soft Tide 柔汐 — 打工人情绪仪表盘 · 情绪打卡 · 今日节律 · 情境感知 3.0 · 柔光液态玻璃 · 双端真机预览">
 <meta name="theme-color" content="#000000">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg">
-<title>SmileTracker v16.0 Still Orbit · 静轨</title>
+<title>SmileTracker v17.0 Soft Tide · 柔汐</title>
 <style>
 /* ══════════════════════════════════════════════════════════════
-   SmileTracker v16.0 "Still Orbit · 静轨"
-   OLED 友好 · Liquid Glass 15 · 情境感知 2.0 · 空间深度
-   舒适优先：低噪点 · 高可读 · 克制动效 · 桌面预览如真机
+   SmileTracker v17.0 "Soft Tide · 柔汐"
+   OLED 友好 · 柔光液态玻璃 · 情绪打卡 · 今日节律 · 情境感知 3.0
+   舒适优先：低噪点 · 高可读 · 克制动效 · 可交互桌面预览
    ══════════════════════════════════════════════════════════════ */
 
 /* ── 设计令牌 ── */
@@ -72,6 +72,7 @@
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-smooth: cubic-bezier(0.4, 0, 0.2, 1);
   --ease-breath: cubic-bezier(0.37, 0, 0.63, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 
   --font: -apple-system, "SF Pro Text", "SF Pro Display", "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", system-ui, sans-serif;
 
@@ -160,7 +161,10 @@ body.dp-lateNight .bg-stars { opacity: 0.35; }
 /* 桌面预览专用外壳（移动端隐藏） */
 .device-shell { position: relative; }
 .device-notch { display: none; }
-.stage-caption, .stage-foot { display: none; }
+.stage-caption, .stage-foot, .preview-panel { display: none; }
+
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+button:focus:not(:focus-visible) { outline: none; }
 
 /* ═══════════════════════════════════════════════
    Liquid Glass 15 卡片
@@ -340,12 +344,32 @@ body.dp-lateNight .bg-stars { opacity: 0.35; }
   color: var(--text-2);
   background: oklch(100% 0 0 / 0.05);
   border: 1px solid oklch(100% 0 0 / 0.07);
-  transition: background 0.3s, color 0.3s;
+  transition: background 0.3s, color 0.3s, border-color 0.3s, transform 0.3s var(--ease-out);
 }
 .insight-chip::before {
   content: ''; width: 4px; height: 4px; border-radius: 50%;
   background: var(--accent); opacity: 0.85;
+  transition: background 0.3s, box-shadow 0.3s;
 }
+.insight-chip:hover { color: var(--text-1); border-color: oklch(100% 0 0 / 0.14); }
+.insight-chip:active { transform: scale(0.95); }
+.insight-chip.done {
+  color: var(--accent);
+  background: oklch(78% 0.085 var(--accent-h) / 0.12);
+  border-color: oklch(78% 0.085 var(--accent-h) / 0.28);
+}
+.insight-chip.done::before {
+  content: '✓';
+  width: auto; height: auto; border-radius: 0;
+  background: none; opacity: 1; font-size: 10px; line-height: 1; font-weight: 700;
+}
+.insight-progress {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  margin-top: 11px; padding-top: 10px;
+  border-top: 1px solid oklch(100% 0 0 / 0.05);
+  font-size: 11px; color: var(--text-4); font-variant-numeric: tabular-nums;
+}
+.insight-progress b { color: var(--text-3); font-weight: 600; }
 
 /* ═══════════════════════════════════════════════
    C. 天气卡片
@@ -390,6 +414,7 @@ body.dp-lateNight .bg-stars { opacity: 0.35; }
 .hour-temp { font-size: 12.5px; font-weight: 600; color: var(--text-2); font-variant-numeric: tabular-nums; }
 .hour-bar { width: 22px; height: 3px; border-radius: 2px; background: oklch(100% 0 0 / 0.07); overflow: hidden; }
 .hour-bar i { display: block; height: 100%; border-radius: 2px; background: linear-gradient(90deg, var(--accent), oklch(88% 0.07 90)); opacity: 0.8; }
+.hour-rain { font-size: 9.5px; color: var(--text-4); font-variant-numeric: tabular-nums; line-height: 1.1; }
 
 .weather-facts {
   display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
@@ -616,6 +641,81 @@ body.dp-lateNight .bg-stars { opacity: 0.35; }
 .self-refresh:hover { color: var(--text-2); background: oklch(100% 0 0 / 0.05); }
 
 /* ═══════════════════════════════════════════════
+   B2. 今日节律轴
+   ═══════════════════════════════════════════════ */
+.rhythm-card { display: flex; flex-direction: column; gap: 11px; padding-top: 16px; padding-bottom: 16px; }
+.rhythm-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.rhythm-title { font-size: 14.5px; font-weight: 600; margin-top: 3px; color: var(--text-1); }
+.rhythm-now {
+  font-size: 13px; font-weight: 500; color: var(--text-2);
+  font-variant-numeric: tabular-nums; letter-spacing: 0.02em;
+  padding: 3px 9px; border-radius: 999px;
+  background: oklch(100% 0 0 / 0.045); border: 1px solid oklch(100% 0 0 / 0.06);
+}
+.rhythm-track {
+  position: relative; height: 8px; border-radius: 999px; overflow: visible;
+  background: linear-gradient(90deg,
+    oklch(30% 0.06 265) 0%, oklch(36% 0.07 265) 21%,
+    oklch(74% 0.10 50) 26%, oklch(78% 0.09 230) 34%,
+    oklch(80% 0.08 200) 50%, oklch(82% 0.09 75) 68%,
+    oklch(72% 0.10 30) 78%, oklch(48% 0.10 300) 88%, oklch(30% 0.06 265) 100%);
+  opacity: 0.62;
+}
+.rhythm-dot {
+  position: absolute; top: 50%; left: 0%;
+  width: 12px; height: 12px; border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: var(--text-1);
+  box-shadow: 0 0 0 3px oklch(6% 0.006 var(--accent-h) / 0.9), 0 0 14px oklch(90% 0.06 var(--accent-h) / 0.55);
+  transition: left 1.2s var(--ease-smooth);
+}
+.rhythm-dot::after {
+  content: ''; position: absolute; inset: -7px; border-radius: 50%;
+  border: 1px solid oklch(100% 0 0 / 0.16);
+  animation: rhythmPulse 3.6s var(--ease-smooth) infinite;
+}
+@keyframes rhythmPulse {
+  0%, 100% { opacity: 0.5; transform: scale(0.8); }
+  50% { opacity: 0; transform: scale(1.5); }
+}
+.rhythm-axis {
+  display: flex; justify-content: space-between;
+  font-size: 10px; color: var(--text-4); font-variant-numeric: tabular-nums;
+}
+.rhythm-sub { font-size: 12px; color: var(--text-3); line-height: 1.55; }
+
+/* ═══════════════════════════════════════════════
+   B3. 此刻心情打卡
+   ═══════════════════════════════════════════════ */
+.mood-check-card { display: flex; flex-direction: column; gap: 13px; }
+.mc-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.mc-title { font-size: 14.5px; font-weight: 600; margin-top: 3px; color: var(--text-1); }
+.mc-note { font-size: 11px; color: var(--text-4); white-space: nowrap; padding-top: 2px; }
+.mc-note.saved { color: var(--accent); }
+.mc-options { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; }
+.mc-opt {
+  display: flex; flex-direction: column; align-items: center; gap: 5px;
+  padding: 10px 2px 8px;
+  border-radius: 16px;
+  color: var(--text-3);
+  font-size: 11.5px; font-weight: 500;
+  background: oklch(100% 0 0 / 0.028);
+  border: 1px solid oklch(100% 0 0 / 0.05);
+  transition: transform 0.35s var(--ease-out), background 0.3s, border-color 0.3s, color 0.3s;
+}
+.mc-opt .mc-emoji { font-size: 21px; line-height: 1; filter: saturate(0.85) brightness(0.94); transition: filter 0.3s, transform 0.35s var(--ease-spring); }
+.mc-opt:hover { color: var(--text-2); border-color: oklch(100% 0 0 / 0.12); }
+.mc-opt:active { transform: scale(0.94); }
+.mc-opt.on {
+  color: var(--text-1);
+  background: oklch(78% 0.085 var(--accent-h) / 0.12);
+  border-color: oklch(78% 0.085 var(--accent-h) / 0.32);
+}
+.mc-opt.on .mc-emoji { filter: none; transform: scale(1.1); }
+.mc-line { font-size: 12.5px; line-height: 1.65; color: var(--text-2); min-height: 20px; transition: opacity 0.3s var(--ease-smooth); }
+.mc-line.swap { opacity: 0; }
+
+/* ═══════════════════════════════════════════════
    J. 页脚
    ═══════════════════════════════════════════════ */
 .footer-card { display: flex; flex-direction: column; gap: 12px; }
@@ -757,6 +857,56 @@ body.dp-lateNight .bg-stars { opacity: 0.35; }
     }
     .stage-meta { font-size: 12px; line-height: 1.8; color: var(--text-3); }
     .stage-legend { margin-top: 20px; font-size: 11px; line-height: 2; color: var(--text-4); }
+
+    /* 右侧预览控制台 */
+    .preview-panel {
+      display: flex; flex-direction: column; gap: 11px;
+      position: fixed; z-index: 5;
+      left: calc(50% + 262px); top: 50%;
+      transform: translateY(-50%);
+      width: 224px; text-align: left;
+    }
+    .pv-kicker {
+      font-size: 11px; font-weight: 650; letter-spacing: 0.24em; text-transform: uppercase;
+      color: var(--text-4);
+    }
+    .pv-title {
+      font-size: 17px; font-weight: 600; letter-spacing: -0.01em; color: var(--text-2);
+      margin-top: -4px;
+    }
+    .pv-label { font-size: 10.5px; color: var(--text-4); letter-spacing: 0.08em; margin-top: 4px; }
+    .pv-seg {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px;
+      padding: 4px; border-radius: 14px;
+      background: oklch(100% 0 0 / 0.035);
+      border: 1px solid oklch(100% 0 0 / 0.065);
+    }
+    .pv-seg button {
+      padding: 6px 2px; border-radius: 10px;
+      font-size: 11.5px; color: var(--text-3);
+      transition: background 0.25s, color 0.25s;
+    }
+    .pv-seg button:hover { color: var(--text-1); }
+    .pv-seg button.on {
+      background: oklch(78% 0.085 var(--accent-h) / 0.18);
+      color: var(--accent);
+      box-shadow: inset 0 0 0 1px oklch(78% 0.085 var(--accent-h) / 0.24);
+    }
+    .pv-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 8px 12px; border-radius: 12px;
+      font-size: 12px; font-weight: 500; color: var(--text-2);
+      background: oklch(100% 0 0 / 0.045);
+      border: 1px solid oklch(100% 0 0 / 0.075);
+      transition: background 0.25s, color 0.25s, border-color 0.25s;
+    }
+    .pv-btn:hover { color: var(--text-1); border-color: oklch(100% 0 0 / 0.14); }
+    .pv-btn.on {
+      color: var(--accent);
+      background: oklch(78% 0.085 var(--accent-h) / 0.12);
+      border-color: oklch(78% 0.085 var(--accent-h) / 0.28);
+    }
+    .pv-hint { font-size: 10.5px; line-height: 1.65; color: var(--text-4); }
   }
   @media (min-width: 1220px) {
     .stage-foot {
@@ -809,11 +959,28 @@ body.dp-lateNight .bg-stars { opacity: 0.35; }
 <!-- 桌面预览侧边说明 -->
 <aside class="stage-caption" aria-hidden="true">
   <div class="stage-kicker">SmileTracker</div>
-  <div class="stage-title">Still Orbit</div>
-  <div class="stage-sub">v16.0 · 静轨</div>
+  <div class="stage-title">Soft Tide</div>
+  <div class="stage-sub">v17.0 · 柔汐</div>
   <div class="stage-line"></div>
   <div class="stage-meta" id="stageMeta">正在感知环境…</div>
-  <div class="stage-legend">情境感知 · 空间深度<br>静谧可读 · OLED 友好</div>
+  <div class="stage-legend">情境感知 3.0 · 情绪打卡<br>今日节律 · OLED 友好</div>
+</aside>
+
+<!-- 桌面预览右侧控制台（≥1220px 出现） -->
+<aside class="preview-panel" aria-label="预览控制">
+  <div class="pv-kicker">Preview</div>
+  <div class="pv-title">预览控制台</div>
+  <div class="pv-label">时段情境模拟</div>
+  <div class="pv-seg" id="pvDaypart">
+    <button type="button" data-dp="auto" class="on">实时</button>
+    <button type="button" data-dp="morning">清晨</button>
+    <button type="button" data-dp="noon">午间</button>
+    <button type="button" data-dp="afternoon">午后</button>
+    <button type="button" data-dp="evening">傍晚</button>
+    <button type="button" data-dp="lateNight">深夜</button>
+  </div>
+  <button type="button" class="pv-btn" id="pvScrollBtn">▶ 自动滚动预览</button>
+  <div class="pv-hint">仅影响桌面预览氛围，不会修改你的真实时段数据。左侧卡片可直接交互：情绪打卡、小行动、呼吸引导都可以点。</div>
 </aside>
 
 <!-- 真机外壳（仅桌面预览生效） -->
@@ -840,6 +1007,41 @@ body.dp-lateNight .bg-stars { opacity: 0.35; }
       <div class="hero-rule"></div>
     </header>
 
+    <!-- A2. 今日节律 -->
+    <section class="glass-card rhythm-card reveal" style="--d:35ms" aria-label="今日节律">
+      <div class="rhythm-head">
+        <div>
+          <div class="card-eyebrow">今日节律 · Rhythm</div>
+          <div class="rhythm-title" id="rhythmTitle">正在感知时刻…</div>
+        </div>
+        <span class="rhythm-now" id="rhythmNow">--:--</span>
+      </div>
+      <div class="rhythm-track" aria-hidden="true">
+        <div class="rhythm-dot" id="rhythmDot" style="left:0%"></div>
+      </div>
+      <div class="rhythm-axis" aria-hidden="true"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>
+      <div class="rhythm-sub" id="rhythmSub">…</div>
+    </section>
+
+    <!-- A3. 情绪打卡 -->
+    <section class="glass-card mood-check-card reveal" id="moodCheckCard" style="--d:70ms" aria-label="此刻心情">
+      <div class="mc-head">
+        <div>
+          <div class="card-eyebrow">此刻心情 · Mood</div>
+          <div class="mc-title" id="moodCheckTitle">此刻感觉如何？</div>
+        </div>
+        <span class="mc-note" id="moodCheckNote">轻触记录</span>
+      </div>
+      <div class="mc-options" id="moodOptions" role="group" aria-label="选择此刻心情">
+        <button type="button" class="mc-opt" data-mood="joyful"><span class="mc-emoji" aria-hidden="true">😊</span><span>愉悦</span></button>
+        <button type="button" class="mc-opt" data-mood="calm"><span class="mc-emoji" aria-hidden="true">😌</span><span>平静</span></button>
+        <button type="button" class="mc-opt" data-mood="okay"><span class="mc-emoji" aria-hidden="true">🙂</span><span>平常</span></button>
+        <button type="button" class="mc-opt" data-mood="tired"><span class="mc-emoji" aria-hidden="true">😮‍💨</span><span>疲惫</span></button>
+        <button type="button" class="mc-opt" data-mood="low"><span class="mc-emoji" aria-hidden="true">😔</span><span>低落</span></button>
+      </div>
+      <div class="mc-line" id="moodLine">选一个最接近此刻的心情，洞察与建议会随之调整。</div>
+    </section>
+
     <!-- B. 今日洞察 -->
     <section class="glass-card insight-card reveal" id="insightCard" style="--d:50ms" aria-live="polite">
       <div class="insight-head">
@@ -857,6 +1059,7 @@ body.dp-lateNight .bg-stars { opacity: 0.35; }
       </div>
       <p class="insight-text" id="insightText">正在结合时段、天气与近 7 日节律生成建议。</p>
       <div class="insight-chips" id="insightChips"></div>
+      <div class="insight-progress" id="insightProgress"><span>今日小行动</span><span><b id="actionDoneCount">0</b> / <span id="actionTotalCount">0</span> 已完成</span></div>
     </section>
 
     <!-- C. 实时天气 -->
@@ -1032,32 +1235,32 @@ body.dp-lateNight .bg-stars { opacity: 0.35; }
     <!-- L. 页脚 -->
     <footer class="glass-card footer-card reveal" style="--d:550ms">
       <div class="footer-top">
-        <span class="upgrade-badge">✦ v16.0 STILL ORBIT</span>
+        <span class="upgrade-badge">✦ v17.0 SOFT TIDE</span>
         <span class="online-badge" id="onlineBadge2"><span class="dot"></span><span>在线</span></span>
       </div>
-      <div class="milestone-desc" id="milestoneDesc">静轨 — Liquid Glass 15 · 情境感知 2.0 · 真机预览 · 空间深度 · 情绪神经科学 3.0</div>
+      <div class="milestone-desc" id="milestoneDesc">柔汐 — 情绪打卡 · 今日节律 · 情境感知 3.0 · 柔光液态玻璃 · 可交互桌面预览 · 情绪神经科学 3.0</div>
       <div class="feature-grid" aria-label="特性">
-        <div class="feature-chip">🌐 实时天气 · 逐时</div>
-        <div class="feature-chip">🧠 情境洞察引擎</div>
+        <div class="feature-chip">🫶 此刻心情打卡</div>
+        <div class="feature-chip">🌗 24h 今日节律</div>
+        <div class="feature-chip">🧠 情境洞察 3.0</div>
+        <div class="feature-chip">✅ 小行动打卡</div>
+        <div class="feature-chip">🌐 实时天气 · 降水</div>
         <div class="feature-chip">🫧 4-7-8 交互呼吸</div>
-        <div class="feature-chip">📊 7 日趋势</div>
-        <div class="feature-chip">💎 Liquid Glass 15</div>
-        <div class="feature-chip">📱 真机预览</div>
+        <div class="feature-chip">🖥️ 可交互预览台</div>
         <div class="feature-chip">🛡️ OLED 防烧屏</div>
-        <div class="feature-chip">⚡ 低功耗动效</div>
       </div>
-      <div class="footer-copy">© 2026 ykz200 · SmileTracker v16.0 · MIT License</div>
+      <div class="footer-copy">© 2026 ykz200 · SmileTracker v17.0 · MIT License</div>
     </footer>
 
   </main>
 </div>
 
-<div class="stage-foot" aria-hidden="true">移动鼠标 · 视角微倾 · 手机端自动适配</div>
+<div class="stage-foot" aria-hidden="true">移动鼠标 · 视角微倾 · 右侧可切换时段预览</div>
 
 <script>
 /* ═══════════════════════════════════════════════════════════════
-   SmileTracker v16.0 "Still Orbit · 静轨" — 核心脚本
-   情境感知 · 真实天气 · 交互呼吸 · 舒适渲染 · 真机预览
+   SmileTracker v17.0 "Soft Tide · 柔汐" — 核心脚本
+   情绪打卡 · 今日节律 · 情境感知 3.0 · 交互呼吸 · 可交互真机预览
    ═══════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
@@ -1106,6 +1309,7 @@ body.dp-lateNight .bg-stars { opacity: 0.35; }
   };
 
   function getDaypart(date) {
+    if (previewDaypart) return previewDaypart;
     const h = (date || new Date()).getHours();
     if (h < 6) return 'night';
     if (h < 11) return 'morning';
@@ -1115,6 +1319,8 @@ body.dp-lateNight .bg-stars { opacity: 0.35; }
     return 'lateNight';
   }
 
+  /* 桌面预览的时段模拟（null = 跟随真实时间，仅预览时使用） */
+  let previewDaypart = null;
   let currentDaypart = getDaypart();
   function applyDaypartClass() {
     const dp = getDaypart();
@@ -1126,6 +1332,8 @@ body.dp-lateNight .bg-stars { opacity: 0.35; }
     if (changed) {
       updateGreeting();
       renderInsight(false);
+      updateRhythm();
+      setSelfDialogue(false);
       drawArc();
     }
   }
@@ -1149,6 +1357,7 @@ body.dp-lateNight .bg-stars { opacity: 0.35; }
     const dateText = `${now.getMonth() + 1}月${now.getDate()}日 · 周${days[now.getDay()]}`;
     if ($('clockDate')) $('clockDate').textContent = dateText;
     updateStageMeta();
+    updateRhythm();
   }
 
   function updateStageMeta() {
@@ -1156,14 +1365,15 @@ body.dp-lateNight .bg-stars { opacity: 0.35; }
     const dp = getDaypart();
     const wx = weatherState.current;
     const wxText = wx ? ` · ${wx.desc} ${Math.round(wx.temp)}°` : '';
+    const simTag = previewDaypart ? '（模拟）' : '';
     if ($('stageMeta')) {
-      $('stageMeta').innerHTML = `${now.getMonth() + 1} 月 ${now.getDate()} 日 · ${DP_LABEL[dp]}${wxText}`;
+      $('stageMeta').textContent = `${now.getMonth() + 1} 月 ${now.getDate()} 日 · ${DP_LABEL[dp]}${simTag}${wxText}`;
     }
     if ($('contextText')) {
       const icon = wx ? (WMO[wx.code] ? WMO[wx.code][1] : '🌤️') : '🌿';
       $('contextText').textContent = wx
-        ? `${DP_LABEL[dp]} · ${icon} ${wx.desc} ${Math.round(wx.temp)}°`
-        : `${DP_LABEL[dp]} · 正在感知环境…`;
+        ? `${DP_LABEL[dp]}${simTag} · ${icon} ${wx.desc} ${Math.round(wx.temp)}°`
+        : `${DP_LABEL[dp]}${simTag} · 正在感知环境…`;
     }
   }
 
@@ -1181,7 +1391,7 @@ body.dp-lateNight .bg-stars { opacity: 0.35; }
     95: ['雷暴', '⛈️', 'storm'], 96: ['雷暴冰雹', '⛈️', 'storm'], 99: ['强雷暴', '⛈️', 'storm']
   };
   const FALLBACK_LOC = { lat: 36.0671, lon: 120.3826, name: '青岛' };
-  const WX_CACHE_KEY = 'st-v16-weather';
+  const WX_CACHE_KEY = 'st-v17-weather';
   const weatherState = { current: null, hourly: [], aqi: null, place: FALLBACK_LOC.name, ts: 0 };
 
   function applyWeatherClass(kind) {
@@ -1194,7 +1404,7 @@ body.dp-lateNight .bg-stars { opacity: 0.35; }
   }
   function loadWeatherCache() {
     try {
-      const raw = localStorage.getItem(WX_CACHE_KEY);
+      const raw = localStorage.getItem(WX_CACHE_KEY) || localStorage.getItem('st-v16-weather');
       if (!raw) return null;
       const data = JSON.parse(raw);
       if (!data || !data.current || !data.ts) return null;
@@ -1233,7 +1443,7 @@ body.dp-lateNight .bg-stars { opacity: 0.35; }
       const loc = await getPosition();
       const url = `https://api.open-meteo.com/v1/forecast?latitude=${loc.lat}&longitude=${loc.lon}` +
         '&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m' +
-        '&hourly=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min' +
+        '&hourly=temperature_2m,weather_code,precipitation_probability&daily=temperature_2m_max,temperature_2m_min' +
         '&timezone=auto&forecast_days=2';
       const resp = await fetch(url, { signal: timeoutSignal(9000) });
       if (!resp.ok) throw new Error('weather ' + resp.status);
@@ -1294,7 +1504,8 @@ body.dp-lateNight .bg-stars { opacity: 0.35; }
       out.push({
         time: hourly.time[i],
         temp: hourly.temperature_2m[i],
-        code: hourly.weather_code[i]
+        code: hourly.weather_code[i],
+        rain: hourly.precipitation_probability ? hourly.precipitation_probability[i] : null
       });
     }
     return out;
@@ -1334,11 +1545,13 @@ body.dp-lateNight .bg-stars { opacity: 0.35; }
       cell.className = 'hour-cell' + (i === 0 ? ' now' : '');
       const hour = i === 0 ? '现在' : `${h.time.split('T')[1].slice(0, 2)}时`;
       const pct = clamp((h.temp - tMin) / (tMax - tMin || 1), 0.12, 1) * 100;
+      const rainTxt = (h.rain != null && h.rain >= 5) ? `<span class="hour-rain">💧${Math.round(h.rain)}%</span>` : '';
       cell.innerHTML =
         `<span class="hour-time">${hour}</span>` +
         `<span class="hour-icon" aria-hidden="true">${hi[1]}</span>` +
         `<span class="hour-temp">${Math.round(h.temp)}°</span>` +
-        `<span class="hour-bar"><i style="width:${pct.toFixed(0)}%"></i></span>`;
+        `<span class="hour-bar"><i style="width:${pct.toFixed(0)}%"></i></span>` +
+        rainTxt;
       hourlyEl.appendChild(cell);
     });
     if (!weatherState.hourly.length) {
@@ -1380,7 +1593,7 @@ body.dp-lateNight .bg-stars { opacity: 0.35; }
   }
 
   /* ═══════════════ D. 今日数据（按日期稳定 · 连续记录本地累计） ═══════════════ */
-  const STREAK_KEY = 'st-v16-streak';
+  const STREAK_KEY = 'st-v17-streak';
   const today = new Date();
   const seed = hashSeed(dateKey(today));
   const rng = mulberry32(seed);
@@ -1481,12 +1694,136 @@ body.dp-lateNight .bg-stars { opacity: 0.35; }
 
   function renderMoodBars() {
     setTimeout(() => {
-      $('moodFill').style.width = demoData.moodScore + '%';
-      $('energyFill').style.width = demoData.energyScore + '%';
-      const moodWord = demoData.moodScore >= 75 ? '舒展' : demoData.moodScore >= 70 ? '平静' : '略低';
-      $('moodValue').textContent = `${demoData.moodScore}% · ${moodWord}`;
-      $('energyValue').textContent = `${demoData.energyScore}% · ${weekTrend[6] >= 62 ? '充沛' : '平稳'}`;
+      const m = currentMood ? MOODS[currentMood] : null;
+      const moodScore = m ? Math.round((demoData.moodScore + m.score) / 2) : demoData.moodScore;
+      const energyScore = m ? Math.round(clamp(demoData.energyScore + (m.score - 64) * 0.18, 20, 96)) : demoData.energyScore;
+      $('moodFill').style.width = moodScore + '%';
+      $('energyFill').style.width = energyScore + '%';
+      const moodWord = moodScore >= 76 ? '舒展' : moodScore >= 68 ? '平静' : moodScore >= 56 ? '略低' : '需照顾';
+      $('moodValue').textContent = m ? `${m.emoji} ${m.label} · ${moodScore}%` : `${demoData.moodScore}% · ${moodWord}`;
+      $('energyValue').textContent = `${energyScore}% · ${energyScore >= 62 ? '充沛' : '平稳'}`;
     }, REDUCED ? 0 : 350);
+  }
+
+  /* ═══════════════ D2. 情绪打卡 · 今日节律 · 小行动 ═══════════════ */
+  const MOOD_KEY = 'st-v17-mood';
+  const ACTION_KEY = 'st-v17-actions';
+  const MOODS = {
+    joyful: { emoji: '😊', label: '愉悦', score: 86, line: '好心情值得被记住。把这份轻快延续下去，也分一点给身边的人。' },
+    calm:   { emoji: '😌', label: '平静', score: 76, line: '平静是很稳的底色。按自己的节奏来，今天会过得踏实。' },
+    okay:   { emoji: '🙂', label: '平常', score: 64, line: '平常的一天也很好。挑一件让自己舒服的小事去做吧。' },
+    tired:  { emoji: '😮‍💨', label: '疲惫', score: 52, line: '累了就先歇一歇。喝口温水，做 3 轮 4-7-8 呼吸，别硬撑。' },
+    low:    { emoji: '😔', label: '低落', score: 40, line: '情绪来了就让它待一会儿。你已经很努力了，慢一点也没关系。' }
+  };
+  function loadMoodCheck() {
+    try {
+      const raw = localStorage.getItem(MOOD_KEY);
+      if (!raw) return null;
+      const data = JSON.parse(raw);
+      if (!data || data.date !== dateKey(new Date()) || !MOODS[data.mood]) return null;
+      return data.mood;
+    } catch (e) { return null; }
+  }
+  let currentMood = loadMoodCheck();
+  function renderMoodCheck(animate) {
+    const opts = $('moodOptions');
+    if (opts) {
+      opts.querySelectorAll('.mc-opt').forEach(b => {
+        const on = b.dataset.mood === currentMood;
+        b.classList.toggle('on', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+    }
+    const m = currentMood ? MOODS[currentMood] : null;
+    if ($('moodCheckTitle')) $('moodCheckTitle').textContent = m ? `今天的心情：${m.label}` : '此刻感觉如何？';
+    if ($('moodCheckNote')) {
+      $('moodCheckNote').textContent = m ? '已记录 · 可更改' : '轻触记录';
+      $('moodCheckNote').classList.toggle('saved', !!m);
+    }
+    const line = $('moodLine');
+    if (line && m) {
+      if (animate && !REDUCED) {
+        line.classList.add('swap');
+        setTimeout(() => { line.textContent = m.line; line.classList.remove('swap'); }, 180);
+      } else {
+        line.textContent = m.line;
+        line.classList.remove('swap');
+      }
+    }
+  }
+  function setMood(mood) {
+    if (!MOODS[mood]) return;
+    currentMood = mood;
+    try { localStorage.setItem(MOOD_KEY, JSON.stringify({ date: dateKey(new Date()), mood })); } catch (e) {}
+    renderMoodCheck(true);
+    renderInsight(false);
+    setSelfDialogue(false);
+    renderMoodBars();
+  }
+  function initMoodCheck() {
+    const opts = $('moodOptions');
+    if (opts) {
+      opts.addEventListener('click', (e) => {
+        const btn = e.target.closest('.mc-opt');
+        if (btn) setMood(btn.dataset.mood);
+      });
+    }
+    renderMoodCheck(false);
+  }
+
+  const DP_RHYTHM = {
+    night: { title: '夜深 · 宜安睡', tip: '把灯光调暗，给身体一个入睡的信号' },
+    morning: { title: '清晨 · 宜唤醒', tip: '先喝一杯温水，晒 2 分钟晨光' },
+    noon: { title: '午间 · 宜充电', tip: '饭后走一走，闭目养神 8 分钟' },
+    afternoon: { title: '午后 · 宜稳步', tip: '把任务切小一点，先做 10 分钟' },
+    evening: { title: '傍晚 · 宜收心', tip: '写下今天完成的三件小事，然后放下' },
+    lateNight: { title: '深夜 · 宜休息', tip: '所有未完成的事，留给明天更有精神的你' }
+  };
+  const NEXT_BOUNDARY = [
+    { h: 6, name: '清晨' }, { h: 11, name: '午间' }, { h: 14, name: '午后' },
+    { h: 18, name: '傍晚' }, { h: 22, name: '夜晚' }, { h: 30, name: '清晨' }
+  ];
+  function updateRhythm() {
+    if (!$('rhythmTitle')) return;
+    const now = new Date();
+    const mins = now.getHours() * 60 + now.getMinutes();
+    const pct = clamp(mins / 1440, 0, 1);
+    const dp = getDaypart();
+    const info = DP_RHYTHM[dp] || DP_RHYTHM.morning;
+    $('rhythmTitle').textContent = info.title;
+    const hh = String(now.getHours()).padStart(2, '0');
+    const mm = String(now.getMinutes()).padStart(2, '0');
+    if ($('rhythmNow')) $('rhythmNow').textContent = `${hh}:${mm}`;
+    if ($('rhythmDot')) $('rhythmDot').style.left = (pct * 100).toFixed(2) + '%';
+    const nb = NEXT_BOUNDARY.find(b => b.h * 60 > mins) || NEXT_BOUNDARY[NEXT_BOUNDARY.length - 1];
+    const remain = Math.max(0, nb.h * 60 - mins);
+    const rh = Math.floor(remain / 60), rm = remain % 60;
+    const remainTxt = rh > 0 ? `${rh} 小时 ${rm} 分` : `${rm} 分钟`;
+    if ($('rhythmSub')) {
+      $('rhythmSub').textContent = `今日已过 ${Math.round(pct * 100)}% · 距${nb.name}约 ${remainTxt} · ${info.tip}`;
+    }
+  }
+
+  function loadActions() {
+    try {
+      const raw = localStorage.getItem(ACTION_KEY);
+      if (!raw) return {};
+      const data = JSON.parse(raw);
+      if (!data || data.date !== dateKey(new Date())) return {};
+      return data.done && typeof data.done === 'object' ? data.done : {};
+    } catch (e) { return {}; }
+  }
+  let actionState = loadActions();
+  function saveActions() {
+    try { localStorage.setItem(ACTION_KEY, JSON.stringify({ date: dateKey(new Date()), done: actionState })); } catch (e) {}
+  }
+  function updateActionProgress() {
+    const chips = $('insightChips');
+    if (!chips) return;
+    const all = Array.from(chips.querySelectorAll('.insight-chip'));
+    const done = all.filter(c => c.classList.contains('done')).length;
+    if ($('actionDoneCount')) $('actionDoneCount').textContent = String(done);
+    if ($('actionTotalCount')) $('actionTotalCount').textContent = String(all.length);
   }
 
   /* ═══════════════ E. 今日洞察引擎 ═══════════════ */
@@ -1530,6 +1867,24 @@ body.dp-lateNight .bg-stars { opacity: 0.35; }
       { icon: '🌃', title: '月光很轻，心事也放轻', text: '此刻不需要再解决任何问题。闭上眼睛，感受被子的温度和呼吸的起伏。', chips: ['闭眼 1 分钟', '放松眉心', '晚安'] }
     ]
   };
+  /* 情绪打卡后的专属洞察（情境感知 3.0：时段 × 天气 × 心情） */
+  const MOOD_INSIGHTS = {
+    joyful: [
+      { icon: '✨', title: '好心情，值得被延续', text: '此刻的轻快是很珍贵的能量。把让你开心的事记下来，也顺手分一点好心情给身边的人。', chips: ['记下 1 件开心事', '夸别人一句', '听一首喜欢的歌'] }
+    ],
+    calm: [
+      { icon: '🌿', title: '平静，是很稳的底色', text: '不急不躁的时刻最适合深耕一件小事。保持现在的呼吸节奏，让注意力自然收拢。', chips: ['专注 25 分钟', '喝一杯温水', '远眺 20 秒'] }
+    ],
+    okay: [
+      { icon: '☕', title: '平常的一天，也可以很舒服', text: '不需要特别兴奋，也不必强求高效。给自己泡杯茶，把桌面收一收，状态会自然好起来。', chips: ['整理桌面 3 分钟', '泡一杯茶', '伸个懒腰'] }
+    ],
+    tired: [
+      { icon: '🌙', title: '累了，就先把自己放下来', text: '疲惫不是矫情，是身体在提醒你休息。做 3 轮 4-7-8 呼吸，或者就只是闭上眼靠一会儿。', chips: ['做 3 轮 4-7-8 呼吸', '闭眼休息 5 分钟', '喝口温水'] }
+    ],
+    low: [
+      { icon: '🤍', title: '情绪来了，先抱抱它', text: '不必急着变好。把此刻的感受写下一句，或者找一个信任的人说两句，让它在你这儿待一会儿。', chips: ['写下 1 句感受', '慢慢呼一口气', '抱抱自己'] }
+    ]
+  };
   let insightIndex = 0;
   let insightList = [];
 
@@ -1537,8 +1892,9 @@ body.dp-lateNight .bg-stars { opacity: 0.35; }
     const dp = getDaypart();
     const wx = weatherState.current;
     const kind = wx && wx.kind;
-    if (kind && INSIGHTS[kind]) return INSIGHTS[kind];
-    return INSIGHTS[dp] || INSIGHTS.morning;
+    const base = (kind && INSIGHTS[kind]) ? INSIGHTS[kind] : (INSIGHTS[dp] || INSIGHTS.morning);
+    const moodItems = currentMood && MOOD_INSIGHTS[currentMood] ? MOOD_INSIGHTS[currentMood] : [];
+    return moodItems.concat(base);
   }
 
   function renderInsight(cycle) {
@@ -1548,8 +1904,12 @@ body.dp-lateNight .bg-stars { opacity: 0.35; }
       insightIndex = (insightIndex + 1) % list.length;
     } else {
       insightList = list;
-      const seedIdx = hashSeed(dateKey(new Date()) + getDaypart() + (weatherState.current ? weatherState.current.kind : 'any'));
-      insightIndex = seedIdx % list.length;
+      if (currentMood && MOOD_INSIGHTS[currentMood]) {
+        insightIndex = 0;
+      } else {
+        const seedIdx = hashSeed(dateKey(new Date()) + getDaypart() + (weatherState.current ? weatherState.current.kind : 'any'));
+        insightIndex = seedIdx % list.length;
+      }
     }
     const item = insightList[insightIndex] || insightList[0];
     if (!item) return;
@@ -1561,11 +1921,25 @@ body.dp-lateNight .bg-stars { opacity: 0.35; }
       const chips = $('insightChips');
       chips.innerHTML = '';
       (item.chips || []).forEach(c => {
-        const s = document.createElement('span');
-        s.className = 'insight-chip';
+        const s = document.createElement('button');
+        s.type = 'button';
+        const on = !!actionState[c];
+        s.className = 'insight-chip' + (on ? ' done' : '');
         s.textContent = c;
+        s.setAttribute('aria-pressed', on ? 'true' : 'false');
+        s.title = on ? '已完成 · 点击取消' : '点击打卡';
+        s.addEventListener('click', () => {
+          if (actionState[c]) delete actionState[c]; else actionState[c] = true;
+          const nowOn = !!actionState[c];
+          s.classList.toggle('done', nowOn);
+          s.setAttribute('aria-pressed', nowOn ? 'true' : 'false');
+          s.title = nowOn ? '已完成 · 点击取消' : '点击打卡';
+          saveActions();
+          updateActionProgress();
+        });
         chips.appendChild(s);
       });
+      updateActionProgress();
       $('insightText').classList.remove('swap');
     };
 
@@ -1878,11 +2252,14 @@ body.dp-lateNight .bg-stars { opacity: 0.35; }
     { title: '自然疗愈', content: '研究发现，每周在大自然中度过 120 分钟即可显著提升幸福感。哪怕只是看看窗外的树，也能降低皮质醇。' }
   ];
   let currentTip = 0;
+  let tipOrder = [];
   const TIP_ROTATE_MS = 9000;
 
   function initTips() {
     const dotsEl = $('tipsDots');
     if (!dotsEl) return;
+    const seed = hashSeed(dateKey(new Date()));
+    tipOrder = dailyWisdom.map((_, i) => (seed + i) % dailyWisdom.length);
     const total = Math.min(dailyWisdom.length, 5);
     for (let i = 0; i < total; i++) {
       const btn = document.createElement('button');
@@ -1903,7 +2280,8 @@ body.dp-lateNight .bg-stars { opacity: 0.35; }
   }
 
   function showTip(idx, manual) {
-    const tip = dailyWisdom[idx];
+    const srcIdx = tipOrder.length ? tipOrder[idx % tipOrder.length] : idx;
+    const tip = dailyWisdom[srcIdx];
     if (!tip) return;
     const el = $('tipsContent');
     const apply = () => {
@@ -1952,10 +2330,19 @@ body.dp-lateNight .bg-stars { opacity: 0.35; }
     ]
   };
   let selfIdx = 0;
+  const selfMoodLines = {
+    joyful: [{ text: '你此刻的好心情，是今天最好的礼物。把它收好，也别忘了给自己点个赞。', affirm: '我允许自己享受这份快乐 ✨' }],
+    calm: [{ text: '此刻的平静很难得。不急着做很多事，把眼前这一件做好就够了。', affirm: '我按自己的节奏前进 🌿' }],
+    okay: [{ text: '平常的此刻也值得被认真对待。一杯温水、一次伸展，都能让状态好一点。', affirm: '平淡里也有小确幸 ☕' }],
+    tired: [{ text: '你看起来有些累了。先把肩膀放下来，慢一点，世界不会因此停下。', affirm: '休息不是偷懒，是为了走更远 🌙' }],
+    low: [{ text: '心情低落的时候，不必急着振作。允许自己难过一会儿，我在这里陪着你。', affirm: '我接纳此刻的自己 💙' }]
+  };
   function setSelfDialogue(advance) {
-    const list = selfDialogues[getDaypart()] || selfDialogues.night;
+    const base = selfDialogues[getDaypart()] || selfDialogues.night;
+    const extra = currentMood && selfMoodLines[currentMood] ? selfMoodLines[currentMood] : [];
+    const list = extra.concat(base);
     if (advance) selfIdx = (selfIdx + 1) % list.length;
-    else selfIdx = hashSeed(dateKey(new Date())) % list.length;
+    else selfIdx = extra.length ? 0 : hashSeed(dateKey(new Date())) % list.length;
     const d = list[selfIdx];
     const textEl = $('selfText');
     const affEl = $('selfAffirm');
@@ -1983,6 +2370,8 @@ body.dp-lateNight .bg-stars { opacity: 0.35; }
     let w = 0, h = 0, dpr = 1;
     let parts = [];
     let last = 0;
+    let hueCache = hsl();
+    let frameTick = 0;
 
     function resize() {
       dpr = Math.min(window.devicePixelRatio || 1, 1.5);
@@ -2009,11 +2398,13 @@ body.dp-lateNight .bg-stars { opacity: 0.35; }
 
     function frame(ts) {
       requestAnimationFrame(frame);
+      if (document.hidden) return;
       if (ts - last < 33) return;
       last = ts;
+      if ((frameTick++ % 90) === 0) hueCache = hsl();
       ctx.clearRect(0, 0, w, h);
       const t = ts * 0.001;
-      const hue = hsl();
+      const hue = hueCache;
       parts.forEach(p => {
         const y = (p.y - t * p.speed * 6) % h;
         const yy = y < 0 ? y + h : y;
@@ -2108,11 +2499,77 @@ body.dp-lateNight .bg-stars { opacity: 0.35; }
     setTimeout(() => els.forEach((el, i) => { if (i < 3) el.classList.add('in'); }), 60);
   }
 
+  /* ═══════════════ M2. 桌面预览控制台（时段模拟 · 自动滚动） ═══════════════ */
+  let autoScrollOn = false;
+  let autoScrollTimer = null;
+  let autoScrollLast = 0;
+  function setPreviewDaypart(dp) {
+    previewDaypart = (!dp || dp === 'auto') ? null : dp;
+    document.querySelectorAll('#pvDaypart button').forEach(b => {
+      const on = (b.dataset.dp === 'auto' && !previewDaypart) || b.dataset.dp === previewDaypart;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    applyDaypartClass();
+    currentDaypart = getDaypart();
+    updateGreeting();
+    renderInsight(false);
+    updateRhythm();
+    setSelfDialogue(false);
+    updateStageMeta();
+    drawArc();
+  }
+  function stopAutoScroll() {
+    autoScrollOn = false;
+    if (autoScrollTimer) clearInterval(autoScrollTimer);
+    autoScrollTimer = null;
+    const btn = $('pvScrollBtn');
+    if (btn) { btn.classList.remove('on'); btn.textContent = '▶ 自动滚动预览'; }
+  }
+  function startAutoScroll() {
+    const box = $('appContainer');
+    if (!box) return;
+    autoScrollOn = true;
+    autoScrollLast = performance.now();
+    const btn = $('pvScrollBtn');
+    if (btn) { btn.classList.add('on'); btn.textContent = '❚❚ 暂停自动滚动'; }
+    autoScrollTimer = setInterval(() => {
+      if (!autoScrollOn) return;
+      const now = performance.now();
+      const dt = Math.min(0.25, (now - autoScrollLast) / 1000);
+      autoScrollLast = now;
+      box.scrollTop += dt * 26;
+      if (box.scrollTop + box.clientHeight >= box.scrollHeight - 2) box.scrollTop = 0;
+    }, 33);
+  }
+  function initPreviewPanel() {
+    const seg = $('pvDaypart');
+    if (seg) {
+      seg.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-dp]');
+        if (btn) setPreviewDaypart(btn.dataset.dp);
+      });
+    }
+    const scrollBtn = $('pvScrollBtn');
+    if (scrollBtn) {
+      scrollBtn.addEventListener('click', () => {
+        if (autoScrollOn) stopAutoScroll(); else startAutoScroll();
+      });
+    }
+    const box = $('appContainer');
+    if (box) {
+      box.addEventListener('wheel', () => { if (autoScrollOn) stopAutoScroll(); }, { passive: true });
+      box.addEventListener('touchstart', () => { if (autoScrollOn) stopAutoScroll(); }, { passive: true });
+    }
+  }
+
   /* ═══════════════ N. 启动 ═══════════════ */
   function boot() {
     applyDaypartClass();
     updateClock();
     updateGreeting();
+    initMoodCheck();
+    initPreviewPanel();
     setInterval(() => {
       updateClock();
     }, 10000);
@@ -2168,7 +2625,7 @@ body.dp-lateNight .bg-stars { opacity: 0.35; }
       navigator.serviceWorker.register('./sw.js', { scope: './', updateViaCache: 'none' }).catch(() => {});
     }
 
-    console.log('%cSmileTracker v16.0 「Still Orbit · 静轨」', 'color:oklch(78% 0.085 230);font-size:16px;font-weight:300;');
+    console.log('%cSmileTracker v17.0 「Soft Tide · 柔汐」', 'color:oklch(78% 0.085 230);font-size:16px;font-weight:300;');
   }
 
   if (document.readyState === 'loading') {

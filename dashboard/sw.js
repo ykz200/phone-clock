@@ -1,5 +1,5 @@
-/* SmileTracker v16.0 — Service Worker · Still Orbit 静轨 */
-const CACHE_NAME = 'st-v16-still-orbit';
+/* SmileTracker v17.0 — Service Worker · Soft Tide 柔汐 */
+const CACHE_NAME = 'st-v17-soft-tide';
 const ASSETS = ['./', './index.html', './icon.svg', './manifest.webmanifest'];
 
 self.addEventListener('install', e => {
@@ -20,13 +20,14 @@ self.addEventListener('message', e => {
   if (e.data === 'SKIP_WAITING') self.skipWaiting();
 });
 
-/* 网络优先 + 缓存降级（联网时始终拿最新版本，离线回退缓存） */
+/* 同源资源：网络优先 + no-cache 校验（刷新即最新，离线回退缓存） */
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
+  if (!/^https?:/i.test(e.request.url)) return;
   const url = new URL(e.request.url);
   if (url.origin !== self.location.origin) return; /* 天气 API 不缓存，走浏览器策略 */
   e.respondWith(
-    fetch(e.request).then(res => {
+    fetch(e.request, { cache: 'no-cache' }).then(res => {
       if (res && res.status === 200) {
         const clone = res.clone();
         caches.open(CACHE_NAME).then(cache => cache.put(e.request, clone)).catch(() => {});

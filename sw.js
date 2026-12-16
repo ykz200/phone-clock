@@ -1,5 +1,5 @@
-/* 活 · Clock — Service Worker v19.0 Fluid Vision 流曜 */
-const CACHE_NAME = 'clock-v19-fluid-vision';
+/* 活 · Clock — Service Worker v20.0 Lumen 浮光 */
+const CACHE_NAME = 'clock-v20-lumen';
 const ASSETS = ['./', './index.html', './icon.svg', './manifest.webmanifest'];
 
 self.addEventListener('install', e => {
@@ -16,10 +16,12 @@ self.addEventListener('activate', e => {
   self.clients.claim();
 });
 
-/* 天气 / 空气 / 资讯 RSS 都是跨域数据请求，必须网络优先：
-   缓存优先会让摆件一直显示首次抓到的旧读数 */
+/* 跨域数据（天气 / 空气 / 资讯）网络优先，失败回退缓存；
+   同源资源网络优先 + no-cache 校验，刷新即拿最新版，断网回退缓存 */
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
+  /* file:// 等非 http(s) 场景直接放行，避免本地预览被离线回退拦截 */
+  if (!/^https?:/i.test(e.request.url)) return;
 
   let crossOrigin = false;
   try { crossOrigin = new URL(e.request.url).origin !== self.location.origin; } catch (err) {}
@@ -37,7 +39,6 @@ self.addEventListener('fetch', e => {
     return;
   }
 
-  /* v19.1: 同源资源改为网络优先 + no-cache 校验，刷新即拿最新版；断网自动回退缓存 */
   e.respondWith(
     fetch(e.request, { cache: 'no-cache' }).then(res => {
       if (res && res.status === 200) {
@@ -51,8 +52,7 @@ self.addEventListener('fetch', e => {
   );
 });
 
-/* 消息中心走 SW 发通知（Android Chrome 无 new Notification 构造器），
-   点击后回到页面即可，不重复入箱 */
+/* 消息中心通知点击回到页面 */
 self.addEventListener('notificationclick', e => {
   e.notification.close();
   e.waitUntil(

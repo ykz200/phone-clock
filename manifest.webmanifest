@@ -1,7 +1,7 @@
 {
-  "name": "活 · Clock v19 Fluid Vision 流曜",
+  "name": "活 · Clock v20 Lumen 浮光",
   "short_name": "活·Clock",
-  "description": "活 v19.0 Fluid Vision 流曜 · Pixel 3a 桌面摆件时钟 · Liquid Glass 15.0 · 天气视差 · 环境光反射 · OLED Care 6.0",
+  "description": "活 v20.0 Lumen 浮光 · Google Pixel 3a 桌面摆件时钟 · 393×807 专属布局 · 液态玻璃 · 智能天气 · OLED Care",
   "start_url": "./index.html",
   "display": "fullscreen",
   "orientation": "any",

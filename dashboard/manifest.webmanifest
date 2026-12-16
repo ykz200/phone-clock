@@ -1,7 +1,7 @@
 {
-  "name": "SmileTracker v16.0 Still Orbit · 情绪追踪 · 静轨",
-  "short_name": "SmileTracker v16",
-  "description": "打工人桌面实时表情追踪 · OLED 友好 · Still Orbit v16.0 · 情境感知 2.0 · Liquid Glass 15 · 真机预览 · 空间深度",
+  "name": "SmileTracker v17.0 Soft Tide · 情绪追踪 · 柔汐",
+  "short_name": "SmileTracker v17",
+  "description": "打工人桌面实时表情追踪 · OLED 友好 · Soft Tide v17.0 · 情绪打卡 · 今日节律 · 情境感知 3.0 · 柔光液态玻璃 · 可交互真机预览",
   "start_url": "./index.html",
   "display": "fullscreen",
   "orientation": "any",
